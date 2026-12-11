@@ -62,7 +62,7 @@ def test_export_formats(run_copy: RunData, fmt: str) -> None:
     files = [out] if out.is_file() else list(out.iterdir())
     assert files
     if fmt == "csv":
-        with next(f for f in files if f.suffix == ".csv").open() as fh:
+        with next(f for f in files if f.name == "pains.csv").open() as fh:
             assert next(csv.DictReader(fh))["quote"]
     if fmt == "json":
         bundle = json.loads(next(f for f in files if f.suffix == ".json").read_text())
