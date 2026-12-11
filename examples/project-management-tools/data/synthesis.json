@@ -1,0 +1,98 @@
+{
+  "one_line_summary": "The loudest problem in project management tools is \"Price hike on the tool this year doubled\" (242 mentions across 98 threads).",
+  "findings": [
+    {
+      "title": "Price hike on the tool this year doubled",
+      "detail": "242 mentions in 98 threads, average severity 2.7/5. 242 pains about pricing (year doubled, price hike, pay). Most often about ClickUp, Asana, Monday.com. Typical: \"The price hike on Trello this year doubled what we pay for the same thing.\"",
+      "theme_ids": [
+        "t1"
+      ]
+    },
+    {
+      "title": "Clients get lost",
+      "detail": "144 mentions in 73 threads, average severity 2.8/5. 144 pains about other (see internal, lost, clients). Most often about ClickUp, Asana, Basecamp. Typical: \"My clients get lost in Asana because they see every internal task and comment.\"",
+      "theme_ids": [
+        "t2"
+      ]
+    },
+    {
+      "title": "Onboarding new people to the tool is a nightmare",
+      "detail": "121 mentions in 51 threads, average severity 2.7/5. 121 pains about complexity (onboarding, new, complicated). Most often about Monday.com, ClickUp, Jira. Typical: \"Onboarding new people to Jira is a nightmare because it's so complicated.\"",
+      "theme_ids": [
+        "t3"
+      ]
+    },
+    {
+      "title": "I get 200 emails a day",
+      "detail": "144 mentions in 76 threads, average severity 2.2/5. 144 pains about complexity (notification, settings, day). Most often about ClickUp, Jira, Asana. Typical: \"I get 200 emails a day from Jira, the notification settings are confusing.\"",
+      "theme_ids": [
+        "t4"
+      ]
+    },
+    {
+      "title": "Mobile app is clunky and takes too many taps",
+      "detail": "124 mentions in 59 threads, average severity 2.2/5. 124 pains about ux (add, clunky takes, taps). Most often about ClickUp, Monday.com, Asana. Typical: \"The Asana mobile app is clunky and takes too many taps to add a simple task.\"",
+      "theme_ids": [
+        "t5"
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "title": "Solve \"Price hike on the tool this year doubled\"",
+      "gap": "I just want free view-only seats for clients. Current products in the data leave this unsolved.",
+      "who": "startup",
+      "theme_ids": [
+        "t1"
+      ],
+      "evidence_pains": 242,
+      "evidence_threads": 98,
+      "score": 643.7
+    },
+    {
+      "title": "Solve \"Clients get lost\"",
+      "gap": "I just need it to never lose data, that's the bare minimum. Current products in the data leave this unsolved.",
+      "who": "agency",
+      "theme_ids": [
+        "t2"
+      ],
+      "evidence_pains": 144,
+      "evidence_threads": 73,
+      "score": 407.5
+    },
+    {
+      "title": "Solve \"Onboarding new people to the tool is a nightmare\"",
+      "gap": "I wish there was a simple mode that hides everything else. Current products in the data leave this unsolved.",
+      "who": "freelancer",
+      "theme_ids": [
+        "t3"
+      ],
+      "evidence_pains": 121,
+      "evidence_threads": 51,
+      "score": 324.3
+    },
+    {
+      "title": "Solve \"I get 200 emails a day\"",
+      "gap": "I wish it sent one daily digest instead of every little change. Current products in the data leave this unsolved.",
+      "who": "agency",
+      "theme_ids": [
+        "t4"
+      ],
+      "evidence_pains": 144,
+      "evidence_threads": 76,
+      "score": 313.9
+    }
+  ],
+  "product_notes": {
+    "ClickUp": "Most complaints are about Price hike on the tool this year doubled.",
+    "Monday.com": "Most complaints are about Price hike on the tool this year doubled.",
+    "Jira": "Most complaints are about Onboarding new people to the tool is a nightmare.",
+    "Asana": "Most complaints are about Price hike on the tool this year doubled.",
+    "Notion": "Most complaints are about Lacks proper task dependencies.",
+    "Trello": "Most complaints are about Price hike on the tool this year doubled.",
+    "Basecamp": "Most complaints are about Clients get lost.",
+    "Linear": "Most complaints are about Clients get lost."
+  },
+  "wtp_summary": "149 pains carry a willingness-to-pay signal; the most come from \"Price hike on the tool this year doubled\".",
+  "switching_summary": "376 pains mention switching or evaluating alternatives; the most come from \"Price hike on the tool this year doubled\"."
+}

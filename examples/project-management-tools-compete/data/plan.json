@@ -1,0 +1,54 @@
+{
+  "topic": "project management tools",
+  "communities": [
+    "SaaS",
+    "smallbusiness",
+    "clickup",
+    "asana",
+    "Notion",
+    "jira"
+  ],
+  "queries": [
+    "project management tools frustrated",
+    "hate project management tools",
+    "project management tools alternative",
+    "problem with project management tools",
+    "project management tools too expensive",
+    "switching project management tools",
+    "ClickUp alternative",
+    "switching from ClickUp",
+    "Asana alternative",
+    "switching from Asana",
+    "Notion alternative",
+    "switching from Notion",
+    "Jira alternative",
+    "switching from Jira",
+    "Monday.com alternative",
+    "switching from Monday.com",
+    "Trello alternative",
+    "switching from Trello",
+    "Basecamp alternative",
+    "switching from Basecamp",
+    "Linear alternative",
+    "switching from Linear"
+  ],
+  "products": [
+    "ClickUp",
+    "Asana",
+    "Notion",
+    "Jira",
+    "Monday.com",
+    "Trello",
+    "Basecamp",
+    "Linear"
+  ],
+  "rejected_communities": [
+    "projectmanagementtools (not in fixtures)",
+    "software (not in fixtures)",
+    "productivity (not in fixtures)",
+    "Mondaycom (not in fixtures)",
+    "Trello (not in fixtures)",
+    "Basecamp (not in fixtures)",
+    "Linear (not in fixtures)"
+  ]
+}

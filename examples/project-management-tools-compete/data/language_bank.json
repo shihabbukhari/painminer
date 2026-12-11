@@ -1,0 +1,383 @@
+[
+  {
+    "theme_id": "t1",
+    "theme": "Price hike on the tool this year doubled",
+    "phrases": [
+      {
+        "phrase": "charges full price for people",
+        "count": 3
+      },
+      {
+        "phrase": "forces you into seat bundles",
+        "count": 3
+      },
+      {
+        "phrase": "insane once you add clients",
+        "count": 3
+      },
+      {
+        "phrase": "per-seat pricing is insane",
+        "count": 3
+      },
+      {
+        "phrase": "punishes you for growing",
+        "count": 3
+      },
+      {
+        "phrase": "new hire is another seat",
+        "count": 3
+      },
+      {
+        "phrase": "person costs us like $60",
+        "count": 3
+      },
+      {
+        "phrase": "year doubled what we pay",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t2",
+    "theme": "Clients get lost",
+    "phrases": [
+      {
+        "phrase": "whole afternoon of task updates",
+        "count": 3
+      },
+      {
+        "phrase": "means they can see internal",
+        "count": 3
+      },
+      {
+        "phrase": "internal task and comment",
+        "count": 3
+      },
+      {
+        "phrase": "Giving clients access",
+        "count": 3
+      },
+      {
+        "phrase": "crashed and we lost",
+        "count": 3
+      },
+      {
+        "phrase": "clients get lost",
+        "count": 3
+      },
+      {
+        "phrase": "lost a whole",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t3",
+    "theme": "Onboarding new people to the tool is a nightmare",
+    "phrases": [
+      {
+        "phrase": "nightmare because it's so complicated",
+        "count": 3
+      },
+      {
+        "phrase": "people still find it overwhelming",
+        "count": 3
+      },
+      {
+        "phrase": "Onboarding new people",
+        "count": 3
+      },
+      {
+        "phrase": "took us two weeks",
+        "count": 3
+      },
+      {
+        "phrase": "weeks and people",
+        "count": 3
+      },
+      {
+        "phrase": "Setting up",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t4",
+    "theme": "I get 200 emails a day",
+    "phrases": [
+      {
+        "phrase": "billing ticket",
+        "count": 4
+      },
+      {
+        "phrase": "notification settings are confusing",
+        "count": 3
+      },
+      {
+        "phrase": "deadline and support said nothing",
+        "count": 3
+      },
+      {
+        "phrase": "nobody answers support emails",
+        "count": 3
+      },
+      {
+        "phrase": "during a client deadline",
+        "count": 3
+      },
+      {
+        "phrase": "took nine days to answer",
+        "count": 3
+      },
+      {
+        "phrase": "answer a billing ticket",
+        "count": 3
+      },
+      {
+        "phrase": "get 200 emails a day",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t5",
+    "theme": "Mobile app is clunky and takes too many taps",
+    "phrases": [
+      {
+        "phrase": "mobile app",
+        "count": 6
+      },
+      {
+        "phrase": "buttons are hidden behind menus",
+        "count": 3
+      },
+      {
+        "phrase": "don't open the right task",
+        "count": 3
+      },
+      {
+        "phrase": "clunky and takes too many",
+        "count": 3
+      },
+      {
+        "phrase": "mobile UI is confusing",
+        "count": 3
+      },
+      {
+        "phrase": "taps to add a simple",
+        "count": 3
+      },
+      {
+        "phrase": "mobile app don't",
+        "count": 3
+      },
+      {
+        "phrase": "app is clunky",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t6",
+    "theme": "Too many features",
+    "phrases": [
+      {
+        "phrase": "basic features",
+        "count": 4
+      },
+      {
+        "phrase": "features and the learning curve",
+        "count": 3
+      },
+      {
+        "phrase": "basic features behind a paywall",
+        "count": 3
+      },
+      {
+        "phrase": "paywall after we committed",
+        "count": 3
+      },
+      {
+        "phrase": "steep for my team",
+        "count": 3
+      },
+      {
+        "phrase": "curve is steep",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t7",
+    "theme": "Sync between desktop and web",
+    "phrases": [
+      {
+        "phrase": "Sync between desktop and web",
+        "count": 3
+      },
+      {
+        "phrase": "don't answer the question",
+        "count": 3
+      },
+      {
+        "phrase": "links to docs that don't",
+        "count": 3
+      },
+      {
+        "phrase": "edits just disappear",
+        "count": 3
+      },
+      {
+        "phrase": "Customer service",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t8",
+    "theme": "So slow",
+    "phrases": [
+      {
+        "phrase": "slow that we stopped using",
+        "count": 3
+      },
+      {
+        "phrase": "board with 400 tasks takes",
+        "count": 3
+      },
+      {
+        "phrase": "using it and just scroll",
+        "count": 3
+      },
+      {
+        "phrase": "takes 10 seconds to load",
+        "count": 3
+      },
+      {
+        "phrase": "ClickUp is so slow",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "theme_id": "t9",
+    "theme": "Automations in the tool randomly fail with an error",
+    "phrases": [
+      {
+        "phrase": "limits automations on the cheaper",
+        "count": 3
+      },
+      {
+        "phrase": "cheaper tier so it's useless",
+        "count": 3
+      },
+      {
+        "phrase": "randomly fail with an error",
+        "count": 3
+      },
+      {
+        "phrase": "error and nobody notices",
+        "count": 3
+      },
+      {
+        "phrase": "notices for days",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t10",
+    "theme": "Lacks proper task dependencies",
+    "phrases": [
+      {
+        "phrase": "blockers in a separate spreadsheet",
+        "count": 2
+      },
+      {
+        "phrase": "lacks proper task dependencies",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "theme_id": "t11",
+    "theme": "There is no way to do real Gantt charts",
+    "phrases": [
+      {
+        "phrase": "without hacky workarounds",
+        "count": 2
+      },
+      {
+        "phrase": "way to do real Gantt",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "theme_id": "t12",
+    "theme": "Feels bloated",
+    "phrases": [
+      {
+        "phrase": "five ways to do everything",
+        "count": 3
+      },
+      {
+        "phrase": "none of them are obvious",
+        "count": 3
+      },
+      {
+        "phrase": "everything and none",
+        "count": 3
+      },
+      {
+        "phrase": "feels bloated",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t13",
+    "theme": "Setup has 40 custom fields and nobody understands",
+    "phrases": []
+  },
+  {
+    "theme_id": "t14",
+    "theme": "Every update makes it slower",
+    "phrases": [
+      {
+        "phrase": "lag when switching views drives",
+        "count": 3
+      },
+      {
+        "phrase": "slower and the lag",
+        "count": 3
+      },
+      {
+        "phrase": "drives me crazy",
+        "count": 3
+      },
+      {
+        "phrase": "update makes",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "theme_id": "t15",
+    "theme": "Eats 2GB of memory in Chrome",
+    "phrases": [
+      {
+        "phrase": "Chrome and the laptop fan",
+        "count": 3
+      },
+      {
+        "phrase": "2GB of memory in Chrome",
+        "count": 3
+      },
+      {
+        "phrase": "fan never stops",
+        "count": 3
+      }
+    ]
+  }
+]

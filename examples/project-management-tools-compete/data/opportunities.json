@@ -1,0 +1,727 @@
+[
+  {
+    "theme_id": "t1",
+    "name": "Price hike on the tool this year doubled",
+    "summary": "242 pains about pricing (year doubled, price hike, pay). Most often about ClickUp, Asana, Monday.com. Typical: \"The price hike on Trello this year doubled what we pay for the same thing.\"",
+    "frequency": 242,
+    "share": 0.1779,
+    "threads": 98,
+    "severity": 2.66,
+    "audience_pains": 55,
+    "weighted_frequency": 269.5,
+    "wtp": 105,
+    "switching": 59,
+    "products": [
+      "ClickUp",
+      "Asana",
+      "Monday.com",
+      "Trello"
+    ],
+    "praise": 33,
+    "praise_examples": [
+      {
+        "quote": "Linear is great for engineering teams.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0159#c0159_10"
+      },
+      {
+        "quote": "Linear is great for engineering teams.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0100#c0100_01"
+      },
+      {
+        "quote": "Linear is great for engineering teams.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0062#c0062_03"
+      }
+    ],
+    "praise_ratio": 0.12,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.06,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "416226477c9b",
+      "quote": "Asana per-seat pricing is insane once you add clients as guests.",
+      "pain": "Asana per-seat pricing is insane once you add clients as guests.",
+      "permalink": "https://example.com/painminer-fixture/p0166",
+      "community": "r/asana",
+      "severity": 4,
+      "products": [
+        "Asana"
+      ],
+      "user_type": "agency",
+      "created_utc": 1787425200.0
+    },
+    "score": 1152.2,
+    "rank": 1
+  },
+  {
+    "theme_id": "t2",
+    "name": "Clients get lost",
+    "summary": "144 pains about other (see internal, lost, clients). Most often about ClickUp, Asana, Basecamp. Typical: \"My clients get lost in Asana because they see every internal task and comment.\"",
+    "frequency": 144,
+    "share": 0.1059,
+    "threads": 73,
+    "severity": 2.83,
+    "audience_pains": 57,
+    "weighted_frequency": 172.5,
+    "wtp": 12,
+    "switching": 42,
+    "products": [
+      "ClickUp",
+      "Asana",
+      "Basecamp",
+      "Notion"
+    ],
+    "praise": 0,
+    "praise_examples": [],
+    "praise_ratio": 0.0,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.0,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "bdc0c1620902",
+      "quote": "My clients get lost in Asana because they see every internal task and comment.",
+      "pain": "My clients get lost in Asana because they see every internal task and comment.",
+      "permalink": "https://example.com/painminer-fixture/p0142",
+      "community": "r/asana",
+      "severity": 4,
+      "products": [
+        "Asana"
+      ],
+      "user_type": "agency",
+      "created_utc": 1771102800.0
+    },
+    "score": 671.2,
+    "rank": 2
+  },
+  {
+    "theme_id": "t4",
+    "name": "I get 200 emails a day",
+    "summary": "144 pains about complexity (notification, settings, day). Most often about ClickUp, Jira, Asana. Typical: \"I get 200 emails a day from Jira, the notification settings are confusing.\"",
+    "frequency": 144,
+    "share": 0.1059,
+    "threads": 76,
+    "severity": 2.18,
+    "audience_pains": 48,
+    "weighted_frequency": 168.0,
+    "wtp": 0,
+    "switching": 46,
+    "products": [
+      "ClickUp",
+      "Jira",
+      "Asana",
+      "Monday.com"
+    ],
+    "praise": 0,
+    "praise_examples": [],
+    "praise_ratio": 0.0,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.0,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "11d160880d66",
+      "quote": "I get 200 emails a day from Jira, the notification settings are confusing.",
+      "pain": "I get 200 emails a day from Jira, the notification settings are confusing.",
+      "permalink": "https://example.com/painminer-fixture/p0080#c0080_10",
+      "community": "r/jira",
+      "severity": 3,
+      "products": [
+        "Jira"
+      ],
+      "user_type": "enterprise",
+      "created_utc": 1778300925.0
+    },
+    "score": 483.2,
+    "rank": 3
+  },
+  {
+    "theme_id": "t3",
+    "name": "Onboarding new people to the tool is a nightmare",
+    "summary": "121 pains about complexity (onboarding, new, complicated). Most often about Monday.com, ClickUp, Jira. Typical: \"Onboarding new people to Jira is a nightmare because it's so complicated.\"",
+    "frequency": 121,
+    "share": 0.089,
+    "threads": 51,
+    "severity": 2.68,
+    "audience_pains": 0,
+    "weighted_frequency": 121.0,
+    "wtp": 0,
+    "switching": 33,
+    "products": [
+      "Monday.com",
+      "ClickUp",
+      "Jira"
+    ],
+    "praise": 11,
+    "praise_examples": [
+      {
+        "quote": "Linear loads big boards instantly, it's great.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0159#c0159_11"
+      },
+      {
+        "quote": "Linear loads big boards instantly, it's great.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0019#c0019_00"
+      },
+      {
+        "quote": "Linear loads big boards instantly, it's great.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0126#c0126_01"
+      }
+    ],
+    "praise_ratio": 0.083,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.042,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "a0484b2b802e",
+      "quote": "Setting up ClickUp took us two weeks and people still find it overwhelming.",
+      "pain": "Setting up ClickUp took us two weeks and people still find it overwhelming.",
+      "permalink": "https://example.com/painminer-fixture/p0090",
+      "community": "r/clickup",
+      "severity": 4,
+      "products": [
+        "ClickUp"
+      ],
+      "user_type": "freelancer",
+      "created_utc": 1787662800.0
+    },
+    "score": 400.6,
+    "rank": 4
+  },
+  {
+    "theme_id": "t5",
+    "name": "Mobile app is clunky and takes too many taps",
+    "summary": "124 pains about ux (add, clunky takes, taps). Most often about ClickUp, Monday.com, Asana. Typical: \"The Asana mobile app is clunky and takes too many taps to add a simple task.\"",
+    "frequency": 124,
+    "share": 0.0912,
+    "threads": 59,
+    "severity": 2.18,
+    "audience_pains": 41,
+    "weighted_frequency": 144.5,
+    "wtp": 0,
+    "switching": 30,
+    "products": [
+      "ClickUp",
+      "Monday.com",
+      "Asana"
+    ],
+    "praise": 15,
+    "praise_examples": [
+      {
+        "quote": "Trello is simple and works well for small boards.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0088#c0088_04"
+      },
+      {
+        "quote": "Trello's mobile app works well for quick updates.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0177#c0177_03"
+      },
+      {
+        "quote": "Trello is simple and works well for small boards.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0144#c0144_05"
+      }
+    ],
+    "praise_ratio": 0.108,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.054,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "c22e0c417f74",
+      "quote": "Notifications on the ClickUp mobile app don't open the right task, which is so annoying.",
+      "pain": "Notifications on the ClickUp mobile app don't open the right task, which is so annoying.",
+      "permalink": "https://example.com/painminer-fixture/p0175",
+      "community": "r/clickup",
+      "severity": 3,
+      "products": [
+        "ClickUp"
+      ],
+      "user_type": "unknown",
+      "created_utc": 1748005200.0
+    },
+    "score": 376.4,
+    "rank": 5
+  },
+  {
+    "theme_id": "t8",
+    "name": "So slow",
+    "summary": "80 pains about performance (seconds load, board, slow). Most often about ClickUp, Notion, Jira. Typical: \"Jira is so slow, our board with 400 tasks takes 10 seconds to load.\"",
+    "frequency": 80,
+    "share": 0.0588,
+    "threads": 53,
+    "severity": 2.17,
+    "audience_pains": 25,
+    "weighted_frequency": 92.5,
+    "wtp": 0,
+    "switching": 20,
+    "products": [
+      "ClickUp",
+      "Notion",
+      "Jira"
+    ],
+    "praise": 7,
+    "praise_examples": [
+      {
+        "quote": "Linear is fast even with thousands of tasks, love it.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0158#c0158_09"
+      },
+      {
+        "quote": "Linear is fast even with thousands of tasks, love it.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0158#c0158_06"
+      },
+      {
+        "quote": "Linear is fast even with thousands of tasks, love it.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0073#c0073_02"
+      }
+    ],
+    "praise_ratio": 0.08,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.04,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "a4e560b42001",
+      "quote": "ClickUp is so slow, our board with 400 tasks takes 10 seconds to load.",
+      "pain": "ClickUp is so slow, our board with 400 tasks takes 10 seconds to load.",
+      "permalink": "https://example.com/painminer-fixture/p0006",
+      "community": "r/clickup",
+      "severity": 3,
+      "products": [
+        "ClickUp"
+      ],
+      "user_type": "developer",
+      "created_utc": 1768410000.0
+    },
+    "score": 243.9,
+    "rank": 6
+  },
+  {
+    "theme_id": "t7",
+    "name": "Sync between desktop and web",
+    "summary": "79 pains about reliability (between, desktop, broken edits). Most often about ClickUp, Notion, Monday.com. Typical: \"Sync between desktop and web in Asana is broken, edits just disappear.\"",
+    "frequency": 79,
+    "share": 0.0581,
+    "threads": 49,
+    "severity": 2.22,
+    "audience_pains": 20,
+    "weighted_frequency": 89.0,
+    "wtp": 0,
+    "switching": 18,
+    "products": [
+      "ClickUp",
+      "Notion",
+      "Monday.com",
+      "Asana"
+    ],
+    "praise": 7,
+    "praise_examples": [
+      {
+        "quote": "Notion is great for docs and wikis.",
+        "product": "Notion",
+        "link": "https://example.com/painminer-fixture/p0018#c0018_04"
+      },
+      {
+        "quote": "Notion is great for docs and wikis.",
+        "product": "Notion",
+        "link": "https://example.com/painminer-fixture/p0120#c0120_01"
+      },
+      {
+        "quote": "Notion is great for docs and wikis.",
+        "product": "Notion",
+        "link": "https://example.com/painminer-fixture/p0141#c0141_01"
+      }
+    ],
+    "praise_ratio": 0.081,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.041,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "2d4e5cfec454",
+      "quote": "Sync between desktop and web in Asana is broken, edits just disappear.",
+      "pain": "Sync between desktop and web in Asana is broken, edits just disappear.",
+      "permalink": "https://example.com/painminer-fixture/p0103",
+      "community": "r/asana",
+      "severity": 4,
+      "products": [
+        "Asana"
+      ],
+      "user_type": "startup",
+      "created_utc": 1762916400.0
+    },
+    "score": 235.6,
+    "rank": 7
+  },
+  {
+    "theme_id": "t9",
+    "name": "Automations in the tool randomly fail with an error",
+    "summary": "63 pains about reliability (randomly fail, error, nobody notices). Most often about ClickUp, Notion, Asana. Typical: \"Automations in Asana randomly fail with an error and nobody notices for days.\"",
+    "frequency": 63,
+    "share": 0.0463,
+    "threads": 45,
+    "severity": 2.67,
+    "audience_pains": 10,
+    "weighted_frequency": 68.0,
+    "wtp": 3,
+    "switching": 13,
+    "products": [
+      "ClickUp",
+      "Notion",
+      "Asana",
+      "Trello"
+    ],
+    "praise": 0,
+    "praise_examples": [],
+    "praise_ratio": 0.0,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.0,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "f0885e4cfd39",
+      "quote": "Automations in Asana randomly fail with an error and nobody notices for days.",
+      "pain": "Automations in Asana randomly fail with an error and nobody notices for days.",
+      "permalink": "https://example.com/painminer-fixture/p0186",
+      "community": "r/asana",
+      "severity": 4,
+      "products": [
+        "Asana"
+      ],
+      "user_type": "agency",
+      "created_utc": 1785866400.0
+    },
+    "score": 227.7,
+    "rank": 8
+  },
+  {
+    "theme_id": "t6",
+    "name": "Too many features",
+    "summary": "95 pains about complexity (learning, curve steep, steep team). Most often about ClickUp, Monday.com, Jira. Typical: \"Jira has too many features and the learning curve is steep for my team.\"",
+    "frequency": 95,
+    "share": 0.0699,
+    "threads": 62,
+    "severity": 2.25,
+    "audience_pains": 0,
+    "weighted_frequency": 95.0,
+    "wtp": 7,
+    "switching": 29,
+    "products": [
+      "ClickUp",
+      "Monday.com",
+      "Jira",
+      "Trello"
+    ],
+    "praise": 29,
+    "praise_examples": [
+      {
+        "quote": "Basecamp keeps features simple and the team loves it.",
+        "product": "Basecamp",
+        "link": "https://example.com/painminer-fixture/p0090#c0090_04"
+      },
+      {
+        "quote": "Trello is simple and works well, no learning curve at all.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0090#c0090_08"
+      },
+      {
+        "quote": "Trello is simple and works well, no learning curve at all.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0072#c0072_01"
+      }
+    ],
+    "praise_ratio": 0.234,
+    "solve_level": "partly",
+    "solve_reason": "Some tools get credit here, but complaints dominate.",
+    "solve_score": 0.367,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "407ca9403779",
+      "quote": "Jira has too many features and the learning curve is steep for my team.",
+      "pain": "Jira has too many features and the learning curve is steep for my team.",
+      "permalink": "https://example.com/painminer-fixture/p0157",
+      "community": "r/jira",
+      "severity": 4,
+      "products": [
+        "Jira"
+      ],
+      "user_type": "startup",
+      "created_utc": 1786464000.0
+    },
+    "score": 219.0,
+    "rank": 9
+  },
+  {
+    "theme_id": "t10",
+    "name": "Lacks proper task dependencies",
+    "summary": "61 pains about missing features (proper, blockers separate, track). Most often about Notion, Trello. Typical: \"Notion lacks proper task dependencies, so we track blockers in a separate spreadsheet.\"",
+    "frequency": 61,
+    "share": 0.0449,
+    "threads": 39,
+    "severity": 2.13,
+    "audience_pains": 0,
+    "weighted_frequency": 61.0,
+    "wtp": 12,
+    "switching": 11,
+    "products": [
+      "Notion",
+      "Trello"
+    ],
+    "praise": 0,
+    "praise_examples": [],
+    "praise_ratio": 0.0,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.0,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "2773a3775291",
+      "quote": "Trello lacks proper task dependencies, so we track blockers in a separate spreadsheet.",
+      "pain": "Trello lacks proper task dependencies, so we track blockers in a separate spreadsheet.",
+      "permalink": "https://example.com/painminer-fixture/p0198",
+      "community": "r/smallbusiness",
+      "severity": 4,
+      "products": [
+        "Trello"
+      ],
+      "user_type": "startup",
+      "created_utc": 1787342400.0
+    },
+    "score": 178.9,
+    "rank": 10
+  },
+  {
+    "theme_id": "t11",
+    "name": "There is no way to do real Gantt charts",
+    "summary": "56 pains about missing features (gantt, workarounds, without hacky). Most often about Notion, Trello. Typical: \"There is no way to do real Gantt charts in Notion without hacky workarounds.\"",
+    "frequency": 56,
+    "share": 0.0412,
+    "threads": 37,
+    "severity": 2.18,
+    "audience_pains": 0,
+    "weighted_frequency": 56.0,
+    "wtp": 10,
+    "switching": 15,
+    "products": [
+      "Notion",
+      "Trello"
+    ],
+    "praise": 0,
+    "praise_examples": [],
+    "praise_ratio": 0.0,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.0,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "2847af2894a2",
+      "quote": "There is no way to do real Gantt charts in Trello without hacky workarounds.",
+      "pain": "There is no way to do real Gantt charts in Trello without hacky workarounds.",
+      "permalink": "https://example.com/painminer-fixture/p0209",
+      "community": "r/jira",
+      "severity": 4,
+      "products": [
+        "Trello"
+      ],
+      "user_type": "freelancer",
+      "created_utc": 1762210800.0
+    },
+    "score": 176.6,
+    "rank": 11
+  },
+  {
+    "theme_id": "t14",
+    "name": "Every update makes it slower",
+    "summary": "32 pains about performance (crazy, switching views, update). Most often about ClickUp, Jira, Notion. Typical: \"Every update makes Jira slower and the lag when switching views drives me crazy.\"",
+    "frequency": 32,
+    "share": 0.0235,
+    "threads": 23,
+    "severity": 2.16,
+    "audience_pains": 14,
+    "weighted_frequency": 39.0,
+    "wtp": 0,
+    "switching": 32,
+    "products": [
+      "ClickUp",
+      "Jira",
+      "Notion"
+    ],
+    "praise": 0,
+    "praise_examples": [],
+    "praise_ratio": 0.0,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.0,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "a72d768545b7",
+      "quote": "Every update makes Jira slower and the lag when switching views drives me crazy.",
+      "pain": "Every update makes Jira slower and the lag when switching views drives me crazy.",
+      "permalink": "https://example.com/painminer-fixture/p0073#c0073_04",
+      "community": "r/jira",
+      "severity": 3,
+      "products": [
+        "Jira"
+      ],
+      "user_type": "startup",
+      "created_utc": 1760589722.0
+    },
+    "score": 168.5,
+    "rank": 12
+  },
+  {
+    "theme_id": "t12",
+    "name": "Feels bloated",
+    "summary": "51 pains about complexity (bloated five, ways, none obvious). Most often about Monday.com, ClickUp, Jira. Typical: \"Jira feels bloated, there are five ways to do everything and none of them are obvious.\"",
+    "frequency": 51,
+    "share": 0.0375,
+    "threads": 36,
+    "severity": 2.16,
+    "audience_pains": 0,
+    "weighted_frequency": 51.0,
+    "wtp": 0,
+    "switching": 12,
+    "products": [
+      "Monday.com",
+      "ClickUp",
+      "Jira"
+    ],
+    "praise": 19,
+    "praise_examples": [
+      {
+        "quote": "We use Trello and honestly it does everything we need.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0088#c0088_06"
+      },
+      {
+        "quote": "We use Trello and honestly it does everything we need.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0045#c0045_03"
+      },
+      {
+        "quote": "We use Trello and honestly it does everything we need.",
+        "product": "Trello",
+        "link": "https://example.com/painminer-fixture/p0039#c0039_08"
+      }
+    ],
+    "praise_ratio": 0.271,
+    "solve_level": "partly",
+    "solve_reason": "Some tools get credit here, but complaints dominate.",
+    "solve_score": 0.386,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "eebb10d7bc05",
+      "quote": "Monday.com feels bloated, there are five ways to do everything and none of them are obvious.",
+      "pain": "Monday.com feels bloated, there are five ways to do everything and none of them are obvious.",
+      "permalink": "https://example.com/painminer-fixture/p0063",
+      "community": "r/SaaS",
+      "severity": 3,
+      "products": [
+        "Monday.com"
+      ],
+      "user_type": "unknown",
+      "created_utc": 1741669200.0
+    },
+    "score": 99.3,
+    "rank": 13
+  },
+  {
+    "theme_id": "t13",
+    "name": "Setup has 40 custom fields and nobody understands",
+    "summary": "38 pains about complexity (custom fields, setup, fields nobody). Most often about Jira. Typical: \"Our Jira setup has 40 custom fields and nobody understands the configuration anymore.\"",
+    "frequency": 38,
+    "share": 0.0279,
+    "threads": 27,
+    "severity": 2.13,
+    "audience_pains": 0,
+    "weighted_frequency": 38.0,
+    "wtp": 0,
+    "switching": 9,
+    "products": [
+      "Jira"
+    ],
+    "praise": 2,
+    "praise_examples": [
+      {
+        "quote": "Linear needs zero setup and no custom fields, love it.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0104#c0104_03"
+      },
+      {
+        "quote": "Linear needs zero setup and no custom fields, love it.",
+        "product": "Linear",
+        "link": "https://example.com/painminer-fixture/p0110#c0110_00"
+      }
+    ],
+    "praise_ratio": 0.05,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.025,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "3147286cb26f",
+      "quote": "Our Jira setup has 40 custom fields and nobody understands the configuration anymore.",
+      "pain": "Our Jira setup has 40 custom fields and nobody understands the configuration anymore.",
+      "permalink": "https://example.com/painminer-fixture/p0206",
+      "community": "r/jira",
+      "severity": 3,
+      "products": [
+        "Jira"
+      ],
+      "user_type": "enterprise",
+      "created_utc": 1781834400.0
+    },
+    "score": 98.4,
+    "rank": 14
+  },
+  {
+    "theme_id": "t15",
+    "name": "Eats 2GB of memory in Chrome",
+    "summary": "30 pains about performance (eats, stops, memory chrome). Most often about ClickUp, Jira, Notion. Typical: \"Jira eats 2GB of memory in Chrome and the laptop fan never stops.\"",
+    "frequency": 30,
+    "share": 0.0221,
+    "threads": 23,
+    "severity": 2.03,
+    "audience_pains": 14,
+    "weighted_frequency": 37.0,
+    "wtp": 0,
+    "switching": 7,
+    "products": [
+      "ClickUp",
+      "Jira",
+      "Notion"
+    ],
+    "praise": 0,
+    "praise_examples": [],
+    "praise_ratio": 0.0,
+    "solve_level": "unsolved",
+    "solve_reason": "Almost nobody praises a current tool for this.",
+    "solve_score": 0.0,
+    "solve_is_estimate": true,
+    "top_quote": {
+      "pain_id": "0c257cc6d474",
+      "quote": "ClickUp eats 2GB of memory in Chrome and the laptop fan never stops.",
+      "pain": "ClickUp eats 2GB of memory in Chrome and the laptop fan never stops.",
+      "permalink": "https://example.com/painminer-fixture/p0006#c0006_00",
+      "community": "r/clickup",
+      "severity": 3,
+      "products": [
+        "ClickUp"
+      ],
+      "user_type": "startup",
+      "created_utc": 1768660440.0
+    },
+    "score": 92.6,
+    "rank": 15
+  }
+]

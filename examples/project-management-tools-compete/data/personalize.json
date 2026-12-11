@@ -1,0 +1,1526 @@
+{
+  "context": {
+    "goal": "compete",
+    "audience": "small agencies",
+    "audience_types": [
+      "agency"
+    ],
+    "context": "Flowdesk: a client portal with time tracking and invoices for agencies",
+    "product_name": "",
+    "product_url": "",
+    "product_summary": "Flowdesk: a client portal with time tracking and invoices for agencies",
+    "product_features": [
+      "invoices for agencies"
+    ],
+    "competitors": [
+      "ClickUp",
+      "Asana"
+    ],
+    "brief": "",
+    "sources": {
+      "goal": "flag",
+      "audience": "flag",
+      "context": "flag",
+      "competitors": "flag"
+    },
+    "confidence": {
+      "goal": 1.0,
+      "audience": 1.0,
+      "context": 1.0,
+      "competitors": 1.0
+    },
+    "assumptions": []
+  },
+  "section": {
+    "goal": "compete",
+    "title": "Beat your competitors",
+    "competitors": [
+      {
+        "name": "ClickUp",
+        "complaints": 434,
+        "complaint_share": 0.3191,
+        "severity": 2.4,
+        "praise": 3,
+        "lost_to": [
+          [
+            "Linear",
+            28
+          ],
+          [
+            "Basecamp",
+            16
+          ],
+          [
+            "Trello",
+            14
+          ],
+          [
+            "Asana",
+            9
+          ],
+          [
+            "Notion",
+            8
+          ]
+        ],
+        "gained_from": [
+          [
+            "Jira",
+            6
+          ],
+          [
+            "Notion",
+            4
+          ],
+          [
+            "Monday.com",
+            3
+          ],
+          [
+            "Asana",
+            2
+          ],
+          [
+            "Trello",
+            2
+          ]
+        ],
+        "weak_spots": [
+          {
+            "theme_id": "t1",
+            "name": "Price hike on the tool this year doubled",
+            "count": 69
+          },
+          {
+            "theme_id": "t2",
+            "name": "Clients get lost",
+            "count": 54
+          },
+          {
+            "theme_id": "t5",
+            "name": "Mobile app is clunky and takes too many taps",
+            "count": 50
+          },
+          {
+            "theme_id": "t4",
+            "name": "I get 200 emails a day",
+            "count": 48
+          },
+          {
+            "theme_id": "t6",
+            "name": "Too many features",
+            "count": 43
+          }
+        ],
+        "quotes": [
+          {
+            "quote": "Setting up ClickUp took us two weeks and people still find it overwhelming.",
+            "link": "https://example.com/painminer-fixture/p0090",
+            "severity": 4
+          },
+          {
+            "quote": "Onboarding new people to ClickUp is a nightmare because it's so complicated.",
+            "link": "https://example.com/painminer-fixture/p0090",
+            "severity": 4
+          },
+          {
+            "quote": "We pay for 15 seats on ClickUp but half the team logs in once a month, which is ridiculous.",
+            "link": "https://example.com/painminer-fixture/p0046",
+            "severity": 4
+          }
+        ]
+      },
+      {
+        "name": "Asana",
+        "complaints": 184,
+        "complaint_share": 0.1353,
+        "severity": 2.62,
+        "praise": 3,
+        "lost_to": [
+          [
+            "Basecamp",
+            16
+          ],
+          [
+            "Linear",
+            13
+          ],
+          [
+            "Trello",
+            10
+          ],
+          [
+            "Notion",
+            6
+          ],
+          [
+            "Monday.com",
+            3
+          ]
+        ],
+        "gained_from": [
+          [
+            "Notion",
+            10
+          ],
+          [
+            "ClickUp",
+            9
+          ],
+          [
+            "Trello",
+            8
+          ],
+          [
+            "Jira",
+            4
+          ],
+          [
+            "Basecamp",
+            1
+          ]
+        ],
+        "weak_spots": [
+          {
+            "theme_id": "t1",
+            "name": "Price hike on the tool this year doubled",
+            "count": 65
+          },
+          {
+            "theme_id": "t2",
+            "name": "Clients get lost",
+            "count": 38
+          },
+          {
+            "theme_id": "t5",
+            "name": "Mobile app is clunky and takes too many taps",
+            "count": 36
+          },
+          {
+            "theme_id": "t4",
+            "name": "I get 200 emails a day",
+            "count": 21
+          },
+          {
+            "theme_id": "t7",
+            "name": "Sync between desktop and web",
+            "count": 15
+          }
+        ],
+        "quotes": [
+          {
+            "quote": "I hate that Asana charges full price for people who only need to view a board.",
+            "link": "https://example.com/painminer-fixture/p0191",
+            "severity": 4
+          },
+          {
+            "quote": "We pay for 15 seats on Asana but half the team logs in once a month, which is ridiculous.",
+            "link": "https://example.com/painminer-fixture/p0191",
+            "severity": 4
+          },
+          {
+            "quote": "I hate that Asana charges full price for people who only need to view a board.",
+            "link": "https://example.com/painminer-fixture/p0031",
+            "severity": 4
+          }
+        ]
+      }
+    ],
+    "switching": [
+      {
+        "from": "Notion",
+        "reason": "Reason not stated",
+        "to": "Linear",
+        "status": "switched",
+        "count": 6
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Clients get lost",
+        "to": "Linear",
+        "status": "switched",
+        "count": 5
+      },
+      {
+        "from": "Trello",
+        "reason": "Reason not stated",
+        "to": "Linear",
+        "status": "switched",
+        "count": 5
+      },
+      {
+        "from": "Jira",
+        "reason": "Onboarding new people to the tool is a nightmare",
+        "to": "Linear",
+        "status": "switched",
+        "count": 4
+      },
+      {
+        "from": "Asana",
+        "reason": "Clients get lost",
+        "to": "Trello",
+        "status": "switched",
+        "count": 4
+      },
+      {
+        "from": "Asana",
+        "reason": "Price hike on the tool this year doubled",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 4
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Reason not stated",
+        "to": "Linear",
+        "status": "switched",
+        "count": 4
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Reason not stated",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 4
+      },
+      {
+        "from": "Asana",
+        "reason": "Reason not stated",
+        "to": "Linear",
+        "status": "considering",
+        "count": 3
+      },
+      {
+        "from": "Trello",
+        "reason": "Reason not stated",
+        "to": "Notion",
+        "status": "considering",
+        "count": 3
+      },
+      {
+        "from": "Notion",
+        "reason": "Reason not stated",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Trello",
+        "reason": "There is no way to do real Gantt charts",
+        "to": "Monday.com",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Asana",
+        "reason": "Reason not stated",
+        "to": "Linear",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "ClickUp",
+        "reason": "So slow",
+        "to": "Trello",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Too many features",
+        "to": "Linear",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Jira",
+        "reason": "Reason not stated",
+        "to": "Trello",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Asana",
+        "reason": "Price hike on the tool this year doubled",
+        "to": "Trello",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Asana",
+        "reason": "Mobile app is clunky and takes too many taps",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Notion",
+        "reason": "Reason not stated",
+        "to": "ClickUp",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Trello",
+        "reason": "Reason not stated",
+        "to": "Jira",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Trello",
+        "reason": "Reason not stated",
+        "to": "Asana",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Notion",
+        "reason": "Reason not stated",
+        "to": "Trello",
+        "status": "considering",
+        "count": 3
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Automations in the tool randomly fail with an error",
+        "to": "Linear",
+        "status": "switched",
+        "count": 3
+      },
+      {
+        "from": "Trello",
+        "reason": "Reason not stated",
+        "to": "Basecamp",
+        "status": "considering",
+        "count": 2
+      },
+      {
+        "from": "Monday.com",
+        "reason": "Price hike on the tool this year doubled",
+        "to": "Linear",
+        "status": "considering",
+        "count": 2
+      },
+      {
+        "from": "Asana",
+        "reason": "Price hike on the tool this year doubled",
+        "to": "Notion",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Jira",
+        "reason": "I get 200 emails a day",
+        "to": "Linear",
+        "status": "considering",
+        "count": 2
+      },
+      {
+        "from": "Notion",
+        "reason": "Clients get lost",
+        "to": "Linear",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "ClickUp",
+        "reason": "I get 200 emails a day",
+        "to": "Trello",
+        "status": "considering",
+        "count": 2
+      },
+      {
+        "from": "Notion",
+        "reason": "Automations in the tool randomly fail with an error",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Notion",
+        "reason": "Lacks proper task dependencies",
+        "to": "Linear",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Too many features",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Asana",
+        "reason": "Reason not stated",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Monday.com",
+        "reason": "Mobile app is clunky and takes too many taps",
+        "to": "Basecamp",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Jira",
+        "reason": "Reason not stated",
+        "to": "ClickUp",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Reason not stated",
+        "to": "Asana",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Jira",
+        "reason": "Reason not stated",
+        "to": "Notion",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "ClickUp",
+        "reason": "Price hike on the tool this year doubled",
+        "to": "Trello",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Jira",
+        "reason": "Setup has 40 custom fields and nobody understands",
+        "to": "Trello",
+        "status": "switched",
+        "count": 2
+      },
+      {
+        "from": "Jira",
+        "reason": "Setup has 40 custom fields and nobody understands",
+        "to": "Linear",
+        "status": "switched",
+        "count": 2
+      }
+    ],
+    "positioning": [
+      {
+        "angle": "Where ClickUp users complain about \"Price hike on the tool this year doubled\", show how you handle it on day one.",
+        "theme_ids": [
+          "t1"
+        ],
+        "themes": [
+          "Price hike on the tool this year doubled"
+        ],
+        "mentions": 242,
+        "threads": 98,
+        "quote": {
+          "pain_id": "416226477c9b",
+          "quote": "Asana per-seat pricing is insane once you add clients as guests.",
+          "pain": "Asana per-seat pricing is insane once you add clients as guests.",
+          "permalink": "https://example.com/painminer-fixture/p0166",
+          "community": "r/asana",
+          "severity": 4,
+          "products": [
+            "Asana"
+          ],
+          "user_type": "agency",
+          "created_utc": 1787425200.0
+        }
+      },
+      {
+        "angle": "Where ClickUp users complain about \"Clients get lost\", show how you handle it on day one.",
+        "theme_ids": [
+          "t2"
+        ],
+        "themes": [
+          "Clients get lost"
+        ],
+        "mentions": 144,
+        "threads": 73,
+        "quote": {
+          "pain_id": "bdc0c1620902",
+          "quote": "My clients get lost in Asana because they see every internal task and comment.",
+          "pain": "My clients get lost in Asana because they see every internal task and comment.",
+          "permalink": "https://example.com/painminer-fixture/p0142",
+          "community": "r/asana",
+          "severity": 4,
+          "products": [
+            "Asana"
+          ],
+          "user_type": "agency",
+          "created_utc": 1771102800.0
+        }
+      },
+      {
+        "angle": "Where ClickUp users complain about \"Mobile app is clunky and takes too many taps\", show how you handle it on day one.",
+        "theme_ids": [
+          "t5"
+        ],
+        "themes": [
+          "Mobile app is clunky and takes too many taps"
+        ],
+        "mentions": 124,
+        "threads": 59,
+        "quote": {
+          "pain_id": "c22e0c417f74",
+          "quote": "Notifications on the ClickUp mobile app don't open the right task, which is so annoying.",
+          "pain": "Notifications on the ClickUp mobile app don't open the right task, which is so annoying.",
+          "permalink": "https://example.com/painminer-fixture/p0175",
+          "community": "r/clickup",
+          "severity": 3,
+          "products": [
+            "ClickUp"
+          ],
+          "user_type": "unknown",
+          "created_utc": 1748005200.0
+        }
+      }
+    ]
+  },
+  "action_plan": [
+    {
+      "step": "Build a comparison page around \"Price hike on the tool this year doubled\".",
+      "proof": {
+        "theme_ids": [
+          "t1"
+        ],
+        "themes": [
+          "Price hike on the tool this year doubled"
+        ],
+        "mentions": 242,
+        "threads": 98,
+        "quote": {
+          "pain_id": "416226477c9b",
+          "quote": "Asana per-seat pricing is insane once you add clients as guests.",
+          "pain": "Asana per-seat pricing is insane once you add clients as guests.",
+          "permalink": "https://example.com/painminer-fixture/p0166",
+          "community": "r/asana",
+          "severity": 4,
+          "products": [
+            "Asana"
+          ],
+          "user_type": "agency",
+          "created_utc": 1787425200.0
+        }
+      }
+    },
+    {
+      "step": "Offer a migration path for people leaving over \"Clients get lost\".",
+      "proof": {
+        "theme_ids": [
+          "t2"
+        ],
+        "themes": [
+          "Clients get lost"
+        ],
+        "mentions": 144,
+        "threads": 73,
+        "quote": {
+          "pain_id": "bdc0c1620902",
+          "quote": "My clients get lost in Asana because they see every internal task and comment.",
+          "pain": "My clients get lost in Asana because they see every internal task and comment.",
+          "permalink": "https://example.com/painminer-fixture/p0142",
+          "community": "r/asana",
+          "severity": 4,
+          "products": [
+            "Asana"
+          ],
+          "user_type": "agency",
+          "created_utc": 1771102800.0
+        }
+      }
+    },
+    {
+      "step": "Target the communities complaining about \"I get 200 emails a day\".",
+      "proof": {
+        "theme_ids": [
+          "t4"
+        ],
+        "themes": [
+          "I get 200 emails a day"
+        ],
+        "mentions": 144,
+        "threads": 76,
+        "quote": {
+          "pain_id": "11d160880d66",
+          "quote": "I get 200 emails a day from Jira, the notification settings are confusing.",
+          "pain": "I get 200 emails a day from Jira, the notification settings are confusing.",
+          "permalink": "https://example.com/painminer-fixture/p0080#c0080_10",
+          "community": "r/jira",
+          "severity": 3,
+          "products": [
+            "Jira"
+          ],
+          "user_type": "enterprise",
+          "created_utc": 1778300925.0
+        }
+      }
+    }
+  ],
+  "personas": [
+    {
+      "user_type": "agency",
+      "in_audience": true,
+      "count": 284,
+      "share": 0.2088,
+      "top_themes": [
+        {
+          "theme_id": "t2",
+          "name": "Clients get lost",
+          "count": 57
+        },
+        {
+          "theme_id": "t1",
+          "name": "Price hike on the tool this year doubled",
+          "count": 55
+        },
+        {
+          "theme_id": "t4",
+          "name": "I get 200 emails a day",
+          "count": 48
+        },
+        {
+          "theme_id": "t5",
+          "name": "Mobile app is clunky and takes too many taps",
+          "count": 41
+        }
+      ],
+      "categories": {
+        "pricing": 64,
+        "performance": 53,
+        "ux": 40,
+        "reliability": 39,
+        "complexity": 37,
+        "other": 30,
+        "support": 21
+      },
+      "severity": {
+        "2": 188,
+        "3": 75,
+        "4": 21
+      },
+      "products": [
+        [
+          "ClickUp",
+          105
+        ],
+        [
+          "Asana",
+          65
+        ],
+        [
+          "Monday.com",
+          36
+        ],
+        [
+          "Jira",
+          36
+        ],
+        [
+          "Notion",
+          29
+        ]
+      ],
+      "wtp": 28,
+      "switching": 87,
+      "wishes": [
+        "I want a real human to answer within a day.",
+        "I wish it was a native app that doesn't lag.",
+        "I just need it to never lose data, that's the bare minimum."
+      ],
+      "quotes": [
+        {
+          "quote": "I hate that Asana charges full price for people who only need to view a board.",
+          "link": "https://example.com/painminer-fixture/p0031",
+          "severity": 4,
+          "theme": "Price hike on the tool this year doubled"
+        },
+        {
+          "quote": "We pay for 15 seats on ClickUp but half the team logs in once a month, which is ridiculous.",
+          "link": "https://example.com/painminer-fixture/p0046",
+          "severity": 4,
+          "theme": "Price hike on the tool this year doubled"
+        },
+        {
+          "quote": "Monday.com per-seat pricing is insane once you add clients as guests.",
+          "link": "https://example.com/painminer-fixture/p0180",
+          "severity": 4,
+          "theme": "Price hike on the tool this year doubled"
+        }
+      ],
+      "name": "The agency ops lead",
+      "description": "Most often frustrated by \"Clients get lost\" and \"Price hike on the tool this year doubled\".",
+      "goals": [
+        "Give clients visibility without paying for seats",
+        "Track time and margin"
+      ]
+    },
+    {
+      "user_type": "startup",
+      "in_audience": false,
+      "count": 311,
+      "share": 0.2287,
+      "top_themes": [
+        {
+          "theme_id": "t1",
+          "name": "Price hike on the tool this year doubled",
+          "count": 77
+        },
+        {
+          "theme_id": "t3",
+          "name": "Onboarding new people to the tool is a nightmare",
+          "count": 37
+        },
+        {
+          "theme_id": "t6",
+          "name": "Too many features",
+          "count": 28
+        },
+        {
+          "theme_id": "t11",
+          "name": "There is no way to do real Gantt charts",
+          "count": 23
+        }
+      ],
+      "categories": {
+        "pricing": 97,
+        "complexity": 73,
+        "reliability": 63,
+        "missing_feature": 42,
+        "performance": 36
+      },
+      "severity": {
+        "2": 182,
+        "3": 103,
+        "4": 26
+      },
+      "products": [
+        [
+          "ClickUp",
+          95
+        ],
+        [
+          "Notion",
+          66
+        ],
+        [
+          "Monday.com",
+          50
+        ],
+        [
+          "Asana",
+          36
+        ],
+        [
+          "Trello",
+          34
+        ]
+      ],
+      "wtp": 46,
+      "switching": 99,
+      "wishes": [
+        "I just need it to never lose data, that's the bare minimum.",
+        "I just want free view-only seats for clients.",
+        "I wish there was a simple mode that hides everything else."
+      ],
+      "quotes": [
+        {
+          "quote": "Monday.com per-seat pricing is insane once you add clients as guests.",
+          "link": "https://example.com/painminer-fixture/p0220",
+          "severity": 4,
+          "theme": "Price hike on the tool this year doubled"
+        },
+        {
+          "quote": "I hate that Asana charges full price for people who only need to view a board.",
+          "link": "https://example.com/painminer-fixture/p0191",
+          "severity": 4,
+          "theme": "Price hike on the tool this year doubled"
+        },
+        {
+          "quote": "Notion crashed and we lost a whole afternoon of task updates.",
+          "link": "https://example.com/painminer-fixture/p0147",
+          "severity": 4,
+          "theme": "Clients get lost"
+        }
+      ],
+      "name": "The scrappy founder",
+      "description": "Most often frustrated by \"Price hike on the tool this year doubled\" and \"Onboarding new people to the tool is a nightmare\".",
+      "goals": [
+        "Move fast without setup overhead",
+        "Keep tool costs flat as they grow"
+      ]
+    },
+    {
+      "user_type": "freelancer",
+      "in_audience": false,
+      "count": 308,
+      "share": 0.2265,
+      "top_themes": [
+        {
+          "theme_id": "t1",
+          "name": "Price hike on the tool this year doubled",
+          "count": 76
+        },
+        {
+          "theme_id": "t2",
+          "name": "Clients get lost",
+          "count": 47
+        },
+        {
+          "theme_id": "t5",
+          "name": "Mobile app is clunky and takes too many taps",
+          "count": 42
+        },
+        {
+          "theme_id": "t3",
+          "name": "Onboarding new people to the tool is a nightmare",
+          "count": 37
+        }
+      ],
+      "categories": {
+        "pricing": 97,
+        "complexity": 92,
+        "ux": 50,
+        "missing_feature": 46,
+        "other": 23
+      },
+      "severity": {
+        "2": 179,
+        "3": 116,
+        "4": 13
+      },
+      "products": [
+        [
+          "ClickUp",
+          93
+        ],
+        [
+          "Monday.com",
+          58
+        ],
+        [
+          "Asana",
+          47
+        ],
+        [
+          "Trello",
+          39
+        ],
+        [
+          "Notion",
+          30
+        ]
+      ],
+      "wtp": 51,
+      "switching": 77,
+      "wishes": [
+        "I wish there was a simple mode that hides everything else.",
+        "I want a mobile app that lets me add a task in one tap.",
+        "I wish it had a proper timeline view with dependencies."
+      ],
+      "quotes": [
+        {
+          "quote": "Setting up ClickUp took us two weeks and people still find it overwhelming.",
+          "link": "https://example.com/painminer-fixture/p0090",
+          "severity": 4,
+          "theme": "Onboarding new people to the tool is a nightmare"
+        },
+        {
+          "quote": "We pay for 15 seats on Asana but half the team logs in once a month, which is ridiculous.",
+          "link": "https://example.com/painminer-fixture/p0117",
+          "severity": 4,
+          "theme": "Price hike on the tool this year doubled"
+        },
+        {
+          "quote": "ClickUp per-seat pricing is insane once you add clients as guests.",
+          "link": "https://example.com/painminer-fixture/p0148#c0148_00",
+          "severity": 4,
+          "theme": "Price hike on the tool this year doubled"
+        }
+      ],
+      "name": "The stretched freelancer",
+      "description": "Most often frustrated by \"Price hike on the tool this year doubled\" and \"Clients get lost\".",
+      "goals": [
+        "Keep clients informed without extra admin",
+        "Pay for one simple tool"
+      ]
+    },
+    {
+      "user_type": "developer",
+      "in_audience": false,
+      "count": 102,
+      "share": 0.075,
+      "top_themes": [
+        {
+          "theme_id": "t8",
+          "name": "So slow",
+          "count": 37
+        },
+        {
+          "theme_id": "t13",
+          "name": "Setup has 40 custom fields and nobody understands",
+          "count": 20
+        },
+        {
+          "theme_id": "t11",
+          "name": "There is no way to do real Gantt charts",
+          "count": 15
+        },
+        {
+          "theme_id": "t10",
+          "name": "Lacks proper task dependencies",
+          "count": 14
+        }
+      ],
+      "categories": {
+        "performance": 53,
+        "missing_feature": 29,
+        "complexity": 20
+      },
+      "severity": {
+        "2": 84,
+        "3": 18
+      },
+      "products": [
+        [
+          "Jira",
+          33
+        ],
+        [
+          "Notion",
+          31
+        ],
+        [
+          "ClickUp",
+          24
+        ],
+        [
+          "Trello",
+          14
+        ]
+      ],
+      "wtp": 8,
+      "switching": 33,
+      "wishes": [
+        "I just want something that loads instantly like Linear.",
+        "Recurring tasks in Trello are missing basic options we need every week.",
+        "I wish Jira had sane defaults that just work for small teams."
+      ],
+      "quotes": [
+        {
+          "quote": "Search in ClickUp is so slow that we stopped using it and just scroll.",
+          "link": "https://example.com/painminer-fixture/p0159",
+          "severity": 3,
+          "theme": "So slow"
+        },
+        {
+          "quote": "Every update makes ClickUp slower and the lag when switching views drives me crazy.",
+          "link": "https://example.com/painminer-fixture/p0158",
+          "severity": 3,
+          "theme": "Every update makes it slower"
+        },
+        {
+          "quote": "Every update makes Notion slower and the lag when switching views drives me crazy.",
+          "link": "https://example.com/painminer-fixture/p0032",
+          "severity": 3,
+          "theme": "Every update makes it slower"
+        }
+      ],
+      "name": "The engineering lead",
+      "description": "Most often frustrated by \"So slow\" and \"Setup has 40 custom fields and nobody understands\".",
+      "goals": [
+        "Plan work without leaving the keyboard",
+        "Link issues to code"
+      ]
+    }
+  ],
+  "competitors": [
+    {
+      "name": "ClickUp",
+      "complaints": 434,
+      "complaint_share": 0.3191,
+      "severity": 2.4,
+      "praise": 3,
+      "lost_to": [
+        [
+          "Linear",
+          28
+        ],
+        [
+          "Basecamp",
+          16
+        ],
+        [
+          "Trello",
+          14
+        ],
+        [
+          "Asana",
+          9
+        ],
+        [
+          "Notion",
+          8
+        ]
+      ],
+      "gained_from": [
+        [
+          "Jira",
+          6
+        ],
+        [
+          "Notion",
+          4
+        ],
+        [
+          "Monday.com",
+          3
+        ],
+        [
+          "Asana",
+          2
+        ],
+        [
+          "Trello",
+          2
+        ]
+      ],
+      "weak_spots": [
+        {
+          "theme_id": "t1",
+          "name": "Price hike on the tool this year doubled",
+          "count": 69
+        },
+        {
+          "theme_id": "t2",
+          "name": "Clients get lost",
+          "count": 54
+        },
+        {
+          "theme_id": "t5",
+          "name": "Mobile app is clunky and takes too many taps",
+          "count": 50
+        },
+        {
+          "theme_id": "t4",
+          "name": "I get 200 emails a day",
+          "count": 48
+        },
+        {
+          "theme_id": "t6",
+          "name": "Too many features",
+          "count": 43
+        }
+      ],
+      "quotes": [
+        {
+          "quote": "Setting up ClickUp took us two weeks and people still find it overwhelming.",
+          "link": "https://example.com/painminer-fixture/p0090",
+          "severity": 4
+        },
+        {
+          "quote": "Onboarding new people to ClickUp is a nightmare because it's so complicated.",
+          "link": "https://example.com/painminer-fixture/p0090",
+          "severity": 4
+        },
+        {
+          "quote": "We pay for 15 seats on ClickUp but half the team logs in once a month, which is ridiculous.",
+          "link": "https://example.com/painminer-fixture/p0046",
+          "severity": 4
+        }
+      ]
+    },
+    {
+      "name": "Asana",
+      "complaints": 184,
+      "complaint_share": 0.1353,
+      "severity": 2.62,
+      "praise": 3,
+      "lost_to": [
+        [
+          "Basecamp",
+          16
+        ],
+        [
+          "Linear",
+          13
+        ],
+        [
+          "Trello",
+          10
+        ],
+        [
+          "Notion",
+          6
+        ],
+        [
+          "Monday.com",
+          3
+        ]
+      ],
+      "gained_from": [
+        [
+          "Notion",
+          10
+        ],
+        [
+          "ClickUp",
+          9
+        ],
+        [
+          "Trello",
+          8
+        ],
+        [
+          "Jira",
+          4
+        ],
+        [
+          "Basecamp",
+          1
+        ]
+      ],
+      "weak_spots": [
+        {
+          "theme_id": "t1",
+          "name": "Price hike on the tool this year doubled",
+          "count": 65
+        },
+        {
+          "theme_id": "t2",
+          "name": "Clients get lost",
+          "count": 38
+        },
+        {
+          "theme_id": "t5",
+          "name": "Mobile app is clunky and takes too many taps",
+          "count": 36
+        },
+        {
+          "theme_id": "t4",
+          "name": "I get 200 emails a day",
+          "count": 21
+        },
+        {
+          "theme_id": "t7",
+          "name": "Sync between desktop and web",
+          "count": 15
+        }
+      ],
+      "quotes": [
+        {
+          "quote": "I hate that Asana charges full price for people who only need to view a board.",
+          "link": "https://example.com/painminer-fixture/p0191",
+          "severity": 4
+        },
+        {
+          "quote": "We pay for 15 seats on Asana but half the team logs in once a month, which is ridiculous.",
+          "link": "https://example.com/painminer-fixture/p0191",
+          "severity": 4
+        },
+        {
+          "quote": "I hate that Asana charges full price for people who only need to view a board.",
+          "link": "https://example.com/painminer-fixture/p0031",
+          "severity": 4
+        }
+      ]
+    }
+  ],
+  "switching": [
+    {
+      "from": "Notion",
+      "reason": "Reason not stated",
+      "to": "Linear",
+      "status": "switched",
+      "count": 6
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Clients get lost",
+      "to": "Linear",
+      "status": "switched",
+      "count": 5
+    },
+    {
+      "from": "Trello",
+      "reason": "Reason not stated",
+      "to": "Linear",
+      "status": "switched",
+      "count": 5
+    },
+    {
+      "from": "Jira",
+      "reason": "Onboarding new people to the tool is a nightmare",
+      "to": "Linear",
+      "status": "switched",
+      "count": 4
+    },
+    {
+      "from": "Asana",
+      "reason": "Clients get lost",
+      "to": "Trello",
+      "status": "switched",
+      "count": 4
+    },
+    {
+      "from": "Asana",
+      "reason": "Price hike on the tool this year doubled",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 4
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Reason not stated",
+      "to": "Linear",
+      "status": "switched",
+      "count": 4
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Reason not stated",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 4
+    },
+    {
+      "from": "Asana",
+      "reason": "Reason not stated",
+      "to": "Linear",
+      "status": "considering",
+      "count": 3
+    },
+    {
+      "from": "Trello",
+      "reason": "Reason not stated",
+      "to": "Notion",
+      "status": "considering",
+      "count": 3
+    },
+    {
+      "from": "Notion",
+      "reason": "Reason not stated",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Trello",
+      "reason": "There is no way to do real Gantt charts",
+      "to": "Monday.com",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Asana",
+      "reason": "Reason not stated",
+      "to": "Linear",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "ClickUp",
+      "reason": "So slow",
+      "to": "Trello",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Too many features",
+      "to": "Linear",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Jira",
+      "reason": "Reason not stated",
+      "to": "Trello",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Asana",
+      "reason": "Price hike on the tool this year doubled",
+      "to": "Trello",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Asana",
+      "reason": "Mobile app is clunky and takes too many taps",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Notion",
+      "reason": "Reason not stated",
+      "to": "ClickUp",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Trello",
+      "reason": "Reason not stated",
+      "to": "Jira",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Trello",
+      "reason": "Reason not stated",
+      "to": "Asana",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Notion",
+      "reason": "Reason not stated",
+      "to": "Trello",
+      "status": "considering",
+      "count": 3
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Automations in the tool randomly fail with an error",
+      "to": "Linear",
+      "status": "switched",
+      "count": 3
+    },
+    {
+      "from": "Trello",
+      "reason": "Reason not stated",
+      "to": "Basecamp",
+      "status": "considering",
+      "count": 2
+    },
+    {
+      "from": "Monday.com",
+      "reason": "Price hike on the tool this year doubled",
+      "to": "Linear",
+      "status": "considering",
+      "count": 2
+    },
+    {
+      "from": "Asana",
+      "reason": "Price hike on the tool this year doubled",
+      "to": "Notion",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Jira",
+      "reason": "I get 200 emails a day",
+      "to": "Linear",
+      "status": "considering",
+      "count": 2
+    },
+    {
+      "from": "Notion",
+      "reason": "Clients get lost",
+      "to": "Linear",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "ClickUp",
+      "reason": "I get 200 emails a day",
+      "to": "Trello",
+      "status": "considering",
+      "count": 2
+    },
+    {
+      "from": "Notion",
+      "reason": "Automations in the tool randomly fail with an error",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Notion",
+      "reason": "Lacks proper task dependencies",
+      "to": "Linear",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Too many features",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Asana",
+      "reason": "Reason not stated",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Monday.com",
+      "reason": "Mobile app is clunky and takes too many taps",
+      "to": "Basecamp",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Jira",
+      "reason": "Reason not stated",
+      "to": "ClickUp",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Reason not stated",
+      "to": "Asana",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Jira",
+      "reason": "Reason not stated",
+      "to": "Notion",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "ClickUp",
+      "reason": "Price hike on the tool this year doubled",
+      "to": "Trello",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Jira",
+      "reason": "Setup has 40 custom fields and nobody understands",
+      "to": "Trello",
+      "status": "switched",
+      "count": 2
+    },
+    {
+      "from": "Jira",
+      "reason": "Setup has 40 custom fields and nobody understands",
+      "to": "Linear",
+      "status": "switched",
+      "count": 2
+    }
+  ],
+  "audience_filter": {
+    "types": [
+      "agency"
+    ],
+    "pains": 284,
+    "total": 1360,
+    "weight": 1.5
+  },
+  "fallback": false
+}

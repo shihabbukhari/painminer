@@ -1,0 +1,169 @@
+{
+  "version": "0.1.0",
+  "topic": "project management tools",
+  "slug": "project-management-tools-compete",
+  "created_at": "2026-12-11T10:38:37+00:00",
+  "mode": "run",
+  "compare_products": [],
+  "synthetic": true,
+  "params": {
+    "threads": 240,
+    "max_comments_per_thread": 60,
+    "subreddits": null,
+    "queries": null,
+    "products": [
+      "ClickUp",
+      "Asana"
+    ],
+    "keep_usernames": false,
+    "keep_unverified": false,
+    "batch": false,
+    "budget": 10.0,
+    "sources": [
+      "fixture"
+    ],
+    "models": {
+      "discover": "claude-sonnet-5-5",
+      "filter": "claude-haiku-5-5",
+      "extract": "claude-haiku-5-5",
+      "cluster": "claude-sonnet-5-5",
+      "synthesize": "claude-sonnet-5-5",
+      "ask": "claude-sonnet-5-5"
+    },
+    "embedder": "auto",
+    "llm": "offline",
+    "prompt_versions": {
+      "discover": 2,
+      "filter": 2,
+      "extract": 2,
+      "name_themes": 1,
+      "synthesize": 1,
+      "ask": 1,
+      "personas": 1,
+      "ideas": 1,
+      "compare": 1
+    },
+    "fixtures": "./src/painminer/data/fixtures/pm_tools.jsonl",
+    "searches_run": 616,
+    "searches_cached": 0,
+    "invalid_pains": 0,
+    "mentions": {
+      "praise": 154,
+      "switches": 354,
+      "dropped": 0
+    },
+    "embedder_used": "tfidf"
+  },
+  "stages": {
+    "discover": "done",
+    "collect": "done",
+    "filter": "done",
+    "extract": "done",
+    "cluster": "done",
+    "synthesize": "done",
+    "personalize": "done",
+    "render": "done"
+  },
+  "usage": {
+    "discover": {
+      "calls": 2,
+      "cached_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "filter": {
+      "calls": 52,
+      "cached_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "extract": {
+      "calls": 135,
+      "cached_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "cluster": {
+      "calls": 1,
+      "cached_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "synthesize": {
+      "calls": 1,
+      "cached_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "personalize": {
+      "calls": 1,
+      "cached_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.0
+    }
+  },
+  "stats": {
+    "threads": 240,
+    "comments": 1832,
+    "items": 2072,
+    "relevant_items": 1615,
+    "pains_extracted": 1360,
+    "pains_verified": 1360,
+    "pains_dropped": 0,
+    "themes": 15,
+    "date_min": "2025-01",
+    "date_max": "2026-11"
+  },
+  "partial": false,
+  "partial_reason": "",
+  "context": {
+    "goal": "compete",
+    "audience": "small agencies",
+    "audience_types": [
+      "agency"
+    ],
+    "context": "Flowdesk: a client portal with time tracking and invoices for agencies",
+    "product_name": "",
+    "product_url": "",
+    "product_summary": "Flowdesk: a client portal with time tracking and invoices for agencies",
+    "product_features": [
+      "invoices for agencies"
+    ],
+    "competitors": [
+      "ClickUp",
+      "Asana"
+    ],
+    "brief": "",
+    "sources": {
+      "goal": "flag",
+      "audience": "flag",
+      "context": "flag",
+      "competitors": "flag"
+    },
+    "confidence": {
+      "goal": 1.0,
+      "audience": 1.0,
+      "context": 1.0,
+      "competitors": 1.0
+    },
+    "assumptions": []
+  }
+}
