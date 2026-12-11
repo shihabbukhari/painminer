@@ -1,0 +1,121 @@
+{%- set sec = pz.section -%}
+{%- set ctx = pz.context -%}
+{%- set af = pz.audience_filter -%}
+## For your goal: {{ sec.title }}
+
+**Goal:** {{ ctx.goal }}{% if ctx.audience %} · **Audience:** {{ ctx.audience | md }}{% endif %}{% if ctx.product_name %} · **Product:** {{ ctx.product_name | md }}{% endif %}{% if ctx.competitors %} · **Competitors:** {{ ctx.competitors | join(", ") | md }}{% endif +%}
+
+{% if af.types %}*Audience filter: pains from {{ af.types | join(", ") }} authors ({{ af.pains }} of {{ af.total }}) count {{ af.weight }}× in the rankings below. Everyone's pains are still shown.*
+{% else %}*No audience given: every author counts the same.*
+{% endif %}
+{% for a in ctx.assumptions %}
+> Assumed: {{ a | md }}
+{% endfor %}
+
+{% if sec.goal == "idea" %}
+### Top 5 opportunities
+
+*Ranked by mentions × severity, weighted toward your audience, boosted by willingness-to-pay and switching signals, and lowered where current products already get praise. "How well it's solved" is an estimate: praise vs. complaints in the data, plus the model's judgment.*
+
+{% for o in sec.opportunities %}
+#### {{ loop.index }}. {{ o.name | md }}
+
+- **Who:** {{ o.who | join(", ") }}
+- **The pain:** {{ o.summary | md }}
+- **Evidence:** {{ o.frequency }} verified mentions in {{ o.threads }} threads, average severity {{ o.severity | one }}/5{% if af.types %}, {{ o.audience_pains }} from your audience{% endif %}.
+- **Willingness to pay:** {{ o.wtp }} mentions · **Switching:** {{ o.switching }} mentions
+- **How well it's solved today (estimate):** {{ o.solve_level }} ({{ o.praise }} praise vs. {{ o.frequency }} complaints){% if o.solve_reason %}. {{ o.solve_reason | md }}{% endif +%}
+{% if o.wish %}- **What people ask for:** {{ o.wish | md }}
+{% endif %}{% if o.build_first %}- **What to build first (interpretation):** {{ o.build_first | md }}
+{% endif %}{% if o.top_quote %}
+> "{{ o.top_quote.quote | md }}" · {{ o.top_quote.community }} · [source]({{ o.top_quote.permalink }})
+{% endif %}
+
+{% endfor %}
+{% elif sec.goal == "improve" %}
+### What to fix or add, ranked
+
+{% if not sec.has_product_info %}*No product URL or description was given, so every theme is marked as a gap. Re-run with `--product-url` or `--context` to compare against what you already do.*
+{% else %}*"Already solve / Partly / Gap" compares each theme with your product's own description. It is the model's judgment, so check it.*
+{% endif %}
+
+| # | Request or complaint | Mentions | Severity | Your product | Note |
+|---:|---|---:|---:|---|---|
+{% for r in sec.requests %}| {{ loop.index }} | {{ r.name | md }} | {{ r.frequency }} | {{ r.severity | one }} | {{ r.fit_label }} | {{ r.fit_note | md }} |
+{% endfor %}
+
+{% for r in sec.requests if r.fit != "solved" %}{% if loop.index <= 5 %}
+**{{ r.name | md }}** ({{ r.fit_label }}){% if r.wish %}: people ask for "{{ r.wish | md }}"{% endif +%}
+{% if r.top_quote %}> "{{ r.top_quote.quote | md }}" · [source]({{ r.top_quote.permalink }})
+{% endif %}
+{% endif %}{% endfor %}
+{% elif sec.goal == "compete" %}
+### Competitor weak spots
+
+{% if not sec.competitors %}*No competitors were named. Re-run with `--competitors "A,B"` to get this table.*
+{% else %}
+| Competitor | Complaints | Share of all pains | Avg severity | Praise | Weakest on |
+|---|---:|---:|---:|---:|---|
+{% for c in sec.competitors %}| {{ c.name | md }} | {{ c.complaints }} | {{ c.complaint_share | pct }} | {{ c.severity | one }} | {{ c.praise }} | {% for w in c.weak_spots[:3] %}{{ w.name | md }} ({{ w.count }}){% if not loop.last %}; {% endif %}{% endfor %} |
+{% endfor %}
+
+### Why people switch, and to what
+
+{% for c in sec.competitors %}- **{{ c.name | md }}:** {% if c.lost_to %}people leave for {% for n, k in c.lost_to %}{{ n | md }} ({{ k }}){% if not loop.last %}, {% endif %}{% endfor %}{% else %}no switches away found{% endif %}{% if c.gained_from %}; gains people from {% for n, k in c.gained_from %}{{ n | md }} ({{ k }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}.
+{% endfor %}
+
+{% if sec.switching %}| From | Reason (theme of the same post) | To | Mentions |
+|---|---|---|---:|
+{% for f in sec.switching[:12] %}| {{ f.from | md }} | {{ f.reason | md }} | {{ f.to | md }}{% if f.status == "considering" %} (considering){% endif %} | {{ f.count }} |
+{% endfor %}{% endif %}
+
+### Complaints to use in your positioning
+
+{% for p in sec.positioning %}- **{{ p.angle | md }}** *(interpretation; rests on {{ p.mentions }} mentions)*
+{% if p.quote %}  > "{{ p.quote.quote | md }}" · [source]({{ p.quote.permalink }})
+{% endif %}{% endfor %}
+{% for c in sec.competitors %}{% for q in c.quotes[:2] %}
+> "{{ q.quote | md }}" ({{ c.name | md }}) · [source]({{ q.link }})
+{% endfor %}{% endfor %}
+{% endif %}
+{% elif sec.goal == "marketing" %}
+### Headlines in your customers' words
+
+*Recurring phrases from verified quotes, with how many different quotes use them.*
+
+{% for h in sec.headlines %}- "{{ h.phrase | md }}" ({{ h.count }}×, {{ h.theme | md }})
+{% endfor %}
+
+### Hooks
+
+{% for h in sec.hooks %}- {{ h.text | md }} *({{ h.mentions }} mentions)*
+{% endfor %}
+
+### Objections to answer
+
+{% for o in sec.objections %}- {{ o.text | md }} *({{ o.themes | join(", ") }}, {{ o.mentions }} mentions)*
+{% if o.quote %}  > "{{ o.quote.quote | md }}" · [source]({{ o.quote.permalink }})
+{% endif %}{% endfor %}
+
+### 20 post and ad ideas
+
+| # | Format | Idea | Rests on |
+|---:|---|---|---|
+{% for i in sec.post_ideas %}| {{ loop.index }} | {{ i.format }} | {{ i.text | md }} | {{ i.themes | join(", ") | md }} ({{ i.mentions }}) |
+{% endfor %}
+{% endif %}
+
+### Action plan
+
+{% for s in pz.action_plan %}{{ loop.index }}. **{{ s.step | md }}** Proof: {{ s.proof.mentions }} mentions in {{ s.proof.threads }} threads ({{ s.proof.themes | join(", ") | md }}).{% if s.proof.quote %} "{{ s.proof.quote.quote | md }}" · [source]({{ s.proof.quote.permalink }}){% endif +%}
+{% endfor %}
+
+### Who is complaining
+
+| Persona | User type | Pains | Share | Top themes |
+|---|---|---:|---:|---|
+{% for p in pz.personas %}| {{ p.name | md }} | {{ p.user_type }} | {{ p.count }} | {{ p.share | pct }} | {% for t in p.top_themes[:3] %}{{ t.name | md }}{% if not loop.last %}; {% endif %}{% endfor %} |
+{% endfor %}
+
+*Persona names and goals are interpretation; counts and quotes are data. Full personas are in the dashboard's Personas tab and `data/personas.json`.*
+

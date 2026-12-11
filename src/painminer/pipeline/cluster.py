@@ -14,7 +14,7 @@ from painminer import schemas
 from painminer.embed import Embedder
 from painminer.llm import LLMClient, LLMRequest
 from painminer.llm_offline import OfflineLLM
-from painminer.models import Pain, QuoteRef, Theme
+from painminer.models import CATEGORIES, Pain, QuoteRef, Theme
 from painminer.prompts import load_prompt
 
 MIN_THEMES = 8
@@ -163,11 +163,41 @@ def _validate_names(expected: set[int]) -> Any:
     return check
 
 
+CATEGORY_WEIGHT = 0.15
+
+
+def with_categories(x: NDArray[np.float64], pains: list[Pain]) -> NDArray[np.float64]:
+    """Append the extracted category as a one-hot feature, then re-normalize.
+
+    Text vectors alone can pull together sentences that share words but not meaning ("lost a
+    whole afternoon" and "clients get lost"). The category the extractor assigned is a cheap,
+    meaningful signal that keeps a pricing complaint out of a reliability theme.
+    """
+    if len(x) == 0:
+        return x
+    onehot = np.zeros((len(pains), len(CATEGORIES)), dtype=np.float64)
+    for i, p in enumerate(pains):
+        onehot[i, CATEGORIES.index(p.category)] = CATEGORY_WEIGHT
+    out = np.hstack([x, onehot])
+    norms = np.linalg.norm(out, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return np.asarray(out / norms, dtype=np.float64)
+
+
 def select_quotes(pains: list[Pain], k: int = 5) -> list[QuoteRef]:
-    """Top verified quotes: highest severity first, one per thread, readable length."""
+    """Top verified quotes: on-topic first (the theme's main category), then highest severity,
+    one per thread, readable length."""
+    cats = Counter(p.category for p in pains)
+    main = cats.most_common(1)[0][0] if cats else ""
     ranked = sorted(
         (p for p in pains if p.verified),
-        key=lambda p: (p.severity, 30 <= len(p.quote) <= 300, p.relevance, p.item_score),
+        key=lambda p: (
+            p.category == main,
+            p.severity,
+            30 <= len(p.quote) <= 300,
+            p.relevance,
+            p.item_score,
+        ),
         reverse=True,
     )
     out: list[QuoteRef] = []
@@ -230,7 +260,7 @@ async def build_themes(
 ) -> list[Theme]:
     if not pains:
         return []
-    x = embedder.embed(mask_products(pains))
+    x = with_categories(embedder.embed(mask_products(pains)), pains)
     labels = cluster_vectors(x)
     groups: dict[int, list[int]] = defaultdict(list)
     for i, lab in enumerate(labels.tolist()):

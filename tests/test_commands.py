@@ -11,7 +11,7 @@ from painminer.commands.ask import ask
 from painminer.commands.compare import compare, compare_queries, compare_stats
 from painminer.commands.export import export_run
 from painminer.commands.ideas import ideas
-from painminer.commands.personas import personas, user_type_groups
+from painminer.commands.personas import personas
 from painminer.commands.watch import diff_runs, parse_interval, write_diff
 from painminer.llm_offline import OfflineLLM
 from painminer.run_io import RunData, load_run
@@ -36,11 +36,10 @@ async def test_ask_cites_verified_quotes(run_copy: RunData) -> None:
 
 
 async def test_personas_and_ideas_write_files(run_copy: RunData) -> None:
-    groups = user_type_groups(run_copy)
-    assert groups and all(g["count"] > 0 for g in groups)
     result, path = await personas(run_copy, OfflineLLM(), "m")
-    assert 1 <= len(result) <= 6 and path.exists()
-    assert (run_copy.data / "personas.json").exists()
+    assert 2 <= len(result) <= 4
+    assert path.exists() and (run_copy.data / "personas.json").exists()
+    assert all(p["count"] > 0 and p["name"] and p["quotes"] for p in result)
     items, ipath = await ideas(run_copy, OfflineLLM(), "m")
     assert items and ipath.exists()
     assert all(i["evidence_pains"] > 0 and i["quotes"] for i in items)

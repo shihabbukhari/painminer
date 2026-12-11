@@ -191,3 +191,49 @@ BRIEF = _obj(
 )
 
 PRODUCT_SUMMARY = _obj({"summary": STR, "features": STR_LIST})
+
+
+def _theme_text(key: str) -> dict[str, Any]:
+    return {"type": "array", "items": _obj({"theme_id": STR, key: STR})}
+
+
+PERSONALIZE = _obj(
+    {
+        "solve": {
+            "type": "array",
+            "items": _obj(
+                {
+                    "theme_id": STR,
+                    "level": {"type": "string", "enum": ["unsolved", "partly", "solved"]},
+                    "reason": STR,
+                }
+            ),
+        },
+        "fit": {
+            "type": "array",
+            "items": _obj(
+                {
+                    "theme_id": STR,
+                    "status": {"type": "string", "enum": ["solved", "partly", "gap"]},
+                    "note": STR,
+                }
+            ),
+        },
+        "build_first": _theme_text("suggestion"),
+        "positioning": _theme_text("angle"),
+        "hooks": _theme_text("text"),
+        "objections": _theme_text("text"),
+        "post_ideas": {
+            "type": "array",
+            "items": _obj({"theme_id": STR, "format": STR, "text": STR}),
+        },
+        "personas": {
+            "type": "array",
+            "items": _obj({"user_type": STR, "name": STR, "description": STR, "goals": STR_LIST}),
+        },
+        "action_plan": {
+            "type": "array",
+            "items": _obj({"step": STR, "theme_ids": STR_LIST}),
+        },
+    }
+)

@@ -109,7 +109,15 @@ def write_pains_csv(path: Path, pains: list[Pain], themes: list[Theme]) -> None:
 
 
 # Optional outputs from follow-up commands, loaded into RunData.extra when present.
-EXTRA_FILES = ("compare", "diff", "personas", "ideas")
+EXTRA_FILES = (
+    "compare",
+    "diff",
+    "personas",
+    "ideas",
+    "personalize",
+    "opportunities",
+    "language_bank",
+)
 
 
 @dataclass

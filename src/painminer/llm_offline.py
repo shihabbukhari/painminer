@@ -47,7 +47,7 @@ CATEGORY_RULES: list[tuple[str, re.Pattern[str]]] = [
     (
         "reliability",
         re.compile(
-            r"crash|bug|lost|data loss|outage|down again|sync|broke|"
+            r"crash|bug|lost (?:a|our|my|all|the|data|work|hours|updates)|data loss|outage|down again|sync|broke|"
             r"glitch|disappear|corrupt|error",
             re.I,
         ),
@@ -295,14 +295,17 @@ _CLAUSE = re.compile(
 _LEAD = re.compile(r"^(?:the |our |my |honestly,? |ugh\.? )+", re.I)
 
 
-def headline(pain: str, products: set[str], max_words: int = 8) -> str:
+def headline(pain: str, products: set[str], max_words: int = 9) -> str:
     """Turn a representative pain sentence into a short theme name."""
     t = _LEAD.sub("", pain.rstrip(".!? "))
     for pr in sorted(products, key=len, reverse=True):
         name = rf"{re.escape(pr)}(?:'s)?(?![a-z])"
         # Keep the sentence readable: "Search in X is slow" -> "Search in the tool is slow",
         # "makes X slower" -> "makes it slower", a leading "X ..." is simply dropped.
-        t = re.sub(rf"(?i)\b(in|from|with|on|of|for|to|about) {name}", r"\1 the tool", t)
+        t = re.sub(
+            rf"(?i)(?:the )?{name} (mobile app|web app|desktop app|app|api|ui)\b", r"the \1", t
+        )
+        t = re.sub(rf"(?i)\b(in|from|with|on|of|for|to|about|at|by) {name}", r"\1 the tool", t)
         t = re.sub(rf"(?i)\b(setting up|set up|using|onboarding) {name}", r"\1", t)
         t = re.sub(rf"(?i)^(?:the )?{name}\s*", "", t)
         t = re.sub(rf"(?i)(?<![a-z]){name}", "it", t)
@@ -391,7 +394,7 @@ class OfflineLLM(LLMClient):
     def _task_discover(self, p: dict[str, Any]) -> dict[str, Any]:
         topic: str = p["topic"]
         base = re.sub(r"[^a-z0-9]", "", topic.lower())
-        products = list(p.get("products_hint") or self.products)
+        products = list(dict.fromkeys([*(p.get("products_hint") or []), *self.products]))
         queries = [
             f"{topic} frustrated",
             f"hate {topic}",
@@ -405,6 +408,173 @@ class OfflineLLM(LLMClient):
         communities = [base, "SaaS", "software", "productivity", "smallbusiness"]
         communities += [re.sub(r"[^A-Za-z0-9]", "", x) for x in products[:8]]
         return {"communities": communities, "queries": queries[:25], "products": products}
+
+    # -- personalize --------------------------------------------------------------
+    def _task_personalize(self, p: dict[str, Any]) -> dict[str, Any]:
+        """Template judgments keyed by theme id; numbers and quotes are attached by code."""
+        themes: list[dict[str, Any]] = p["themes"]
+        by_id = {t["theme_id"]: t for t in themes}
+        goal: str = p.get("goal") or "idea"
+        audience: str = p.get("audience") or "the people complaining"
+        top = [by_id[t] for t in p.get("top_themes", []) if t in by_id] or themes[:5]
+
+        def lvl(t: dict[str, Any]) -> str:
+            r = t.get("praise_ratio", 0)
+            return "solved" if r >= 0.5 else "partly" if r >= 0.15 else "unsolved"
+
+        def find(rx: str) -> dict[str, Any] | None:
+            return next(
+                (t for t in themes if re.search(rx, t["name"] + " " + t["summary"], re.I)), None
+            )
+
+        solve = [
+            {
+                "theme_id": t["theme_id"],
+                "level": lvl(t),
+                "reason": (
+                    "Praise for existing tools is common here."
+                    if lvl(t) == "solved"
+                    else "Some tools get credit here, but complaints dominate."
+                    if lvl(t) == "partly"
+                    else "Almost nobody praises a current tool for this."
+                ),
+            }
+            for t in themes
+        ]
+        names = {
+            "freelancer": "The stretched freelancer",
+            "agency": "The agency ops lead",
+            "startup": "The scrappy founder",
+            "enterprise": "The enterprise admin",
+            "developer": "The engineering lead",
+            "unknown": "The everyday user",
+        }
+        goals_by = {
+            "freelancer": ["Keep clients informed without extra admin", "Pay for one simple tool"],
+            "agency": ["Give clients visibility without paying for seats", "Track time and margin"],
+            "startup": ["Move fast without setup overhead", "Keep tool costs flat as they grow"],
+            "enterprise": ["Standardize work across many teams", "Pass security and admin review"],
+            "developer": ["Plan work without leaving the keyboard", "Link issues to code"],
+            "unknown": ["Get work organized with little setup", "Avoid surprise costs"],
+        }
+        personas = []
+        for g in p.get("audience_groups", []):
+            ut = g["user_type"]
+            ts = g.get("themes") or ["day-to-day friction"]
+            personas.append(
+                {
+                    "user_type": ut,
+                    "name": names.get(ut, f"The {ut}"),
+                    "description": f'Most often frustrated by "{ts[0]}"'
+                    + (f' and "{ts[1]}".' if len(ts) > 1 else "."),
+                    "goals": goals_by.get(ut, goals_by["unknown"]),
+                }
+            )
+        out: dict[str, Any] = {
+            "solve": solve,
+            "fit": [],
+            "build_first": [],
+            "positioning": [],
+            "hooks": [],
+            "objections": [],
+            "post_ideas": [],
+            "personas": personas,
+            "action_plan": [],
+        }
+        t0 = top[0] if top else None
+        t1 = top[1] if len(top) > 1 else t0
+        t2 = top[2] if len(top) > 2 else t1
+        if goal == "idea":
+            out["build_first"] = [
+                {
+                    "theme_id": t["theme_id"],
+                    "suggestion": f'A narrow tool that fixes "{t["name"]}" for {audience}. Start '
+                    "with a landing page and a waitlist posted where these threads live.",
+                }
+                for t in top[:5]
+            ]
+            steps = [
+                ("Interview ten people from the top threads about", t0),
+                ("Put a landing page in front of the same communities for", t1),
+                ("Price it against what people already pay; check the signals on", t2),
+            ]
+        elif goal == "improve":
+            steps = [
+                ("Fix or ship first:", t0),
+                ("Then address:", t1),
+                ("Write a help article or changelog note on", t2),
+            ]
+        elif goal == "compete":
+            seen: set[str] = set()
+            for c in p.get("competitor_weak_spots", []):
+                for tid in c.get("weak_spots", [])[:3]:
+                    if tid in by_id and tid not in seen:
+                        seen.add(tid)
+                        out["positioning"].append(
+                            {
+                                "theme_id": tid,
+                                "angle": f"Where {c['name']} users complain about "
+                                f'"{by_id[tid]["name"]}", show how you handle it on day one.',
+                            }
+                        )
+            steps = [
+                ("Build a comparison page around", t0),
+                ("Offer a migration path for people leaving over", t1),
+                ("Target the communities complaining about", t2),
+            ]
+        else:
+            out["hooks"] = [
+                {"theme_id": t["theme_id"], "text": f'"{t["name"]}" sound familiar?'}
+                for t in themes[:6]
+            ]
+            pairs = [
+                (r"pric|pay|seat|tier|paywall|cost", "Another subscription is hard to justify."),
+                (
+                    r"setup|config|bloat|complex|learn|feature",
+                    "Learning a new tool takes time we don't have.",
+                ),
+                (r"sync|export|integrat|migrat|import", "Moving our data over sounds risky."),
+            ]
+            for rx, text in pairs:
+                t = find(rx)
+                if t:
+                    out["objections"].append({"theme_id": t["theme_id"], "text": text})
+            formats = [
+                "reddit post",
+                "x post",
+                "linkedin post",
+                "ad",
+                "landing page section",
+                "email",
+            ]
+            angles = [
+                'Share the most upvoted complaint about "{n}" and ask how others cope.',
+                'Before/after: a week with and without "{n}".',
+                'Ad: lead with the exact phrase people use for "{n}".',
+                'A checklist for teams fighting "{n}".',
+            ]
+            ideas = []
+            for k in range(20):
+                t = themes[k % max(1, min(len(themes), 8))]
+                ideas.append(
+                    {
+                        "theme_id": t["theme_id"],
+                        "format": formats[k % len(formats)],
+                        "text": angles[k % len(angles)].format(n=t["name"]),
+                    }
+                )
+            out["post_ideas"] = ideas
+            steps = [
+                ("Rewrite your headline using the language around", t0),
+                ("Answer the top objection tied to", t1),
+                ("Run the first five post ideas on", t2),
+            ]
+        out["action_plan"] = [
+            {"step": f'{label} "{t["name"]}".', "theme_ids": [t["theme_id"]]}
+            for label, t in steps
+            if t
+        ]
+        return out
 
     # -- onboarding --------------------------------------------------------------
     def _task_brief(self, p: dict[str, Any]) -> dict[str, Any]:
@@ -514,7 +684,10 @@ class OfflineLLM(LLMClient):
         for it in p["items"]:
             text: str = it["text"]
             pains: list[dict[str, Any]] = []
-            sentences = split_sentences(text)
+            title = it.get("title") or ""
+            # A post title is context, not a first-hand report ("Why I hate X now").
+            body = text[len(title) :] if title and text.startswith(title) else text
+            sentences = split_sentences(body)
             wish_sentence = next((s for s in sentences if WISH.search(s)), None)
             for idx, sent in enumerate(sentences):
                 if len(pains) >= 2:
@@ -603,6 +776,7 @@ class OfflineLLM(LLMClient):
     def _task_name_themes(self, p: dict[str, Any]) -> dict[str, Any]:
         clusters = p["clusters"]
         all_products = {str(pr[0]).lower() for c in clusters for pr in (c.get("products") or [])}
+        all_products |= {x.lower() for x in self.products}
         terms = distinctive_terms([c["pains"] for c in clusters], exclude=all_products)
         themes = []
         used_names: set[str] = set()

@@ -73,7 +73,10 @@ def build_requests(
             payload={
                 "topic": topic,
                 "products": products,
-                "items": [{"id": lid, "text": it.text} for lid, it in id_map.items()],
+                "items": [
+                    {"id": lid, "text": it.text, "title": it.title if it.kind == "post" else ""}
+                    for lid, it in id_map.items()
+                ],
             },
             validate=_validate,
             custom_id=f"extract-{start}",

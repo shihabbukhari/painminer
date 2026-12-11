@@ -16,7 +16,16 @@ from painminer.config import Config
 from painminer.cost import CostTracker
 from painminer.embed import Embedder, get_embedder
 from painminer.llm import LLMClient
-from painminer.models import DiscoveryPlan, Item, Pain, RunContext, RunMeta, Synthesis, Theme
+from painminer.models import (
+    DiscoveryPlan,
+    Item,
+    Mention,
+    Pain,
+    RunContext,
+    RunMeta,
+    Synthesis,
+    Theme,
+)
 from painminer.pipeline.cluster import build_themes
 from painminer.pipeline.collect import collect
 from painminer.pipeline.discover import discover
@@ -36,7 +45,16 @@ from painminer.run_io import (
 from painminer.sources.base import Source
 from painminer.textutil import slugify
 
-STAGES = ("discover", "collect", "filter", "extract", "cluster", "synthesize", "render")
+STAGES = (
+    "discover",
+    "collect",
+    "filter",
+    "extract",
+    "cluster",
+    "synthesize",
+    "personalize",
+    "render",
+)
 
 
 class Reporter:
@@ -179,6 +197,7 @@ class Runner:
         pains = await self.stage_extract(opts, items, relevance, plan)
         themes = await self.stage_cluster(opts, pains)
         synthesis = await self.stage_synthesize(opts, pains, themes)
+        await self.stage_personalize(opts, pains, themes)
         await self.stage_render(pains, themes, synthesis, plan)
         return load_run(self.dir)
 
@@ -357,6 +376,34 @@ class Runner:
                 "by the rule-based fallback. Run `painminer resume` with a higher --budget."
             )
         return syn
+
+    async def stage_personalize(
+        self, opts: RunOptions, pains: list[Pain], themes: list[Theme]
+    ) -> dict[str, Any]:
+        from painminer.pipeline.personalize import personalize
+
+        path = self.data / "personalize.json"
+        if self._done("personalize") and path.exists():
+            return dict(read_json(path))
+        assert self.meta is not None
+        mpath = self.data / "mentions.json"
+        mentions = [Mention.model_validate(x) for x in read_json(mpath)] if mpath.exists() else []
+        with self.ui.step("personalize"):
+            out = await personalize(
+                self.meta.topic,
+                self.meta.context,
+                themes,
+                pains,
+                mentions,
+                self.llm,
+                self.config.models.synthesize,
+            )
+        write_json(self.data / "opportunities.json", out.pop("opportunities"))
+        write_json(self.data / "language_bank.json", out.pop("language_bank"))
+        write_json(self.data / "personas.json", out["personas"])
+        write_json(path, out)
+        self._mark("personalize", "partial" if self.llm.budget_hit else "done")
+        return out
 
     async def stage_render(
         self, pains: list[Pain], themes: list[Theme], synthesis: Synthesis, plan: DiscoveryPlan

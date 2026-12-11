@@ -75,6 +75,7 @@ def report_context(rd: RunData) -> dict[str, Any]:
         "communities": sorted({p.display_community for p in rd.pains}),
         "plan": rd.plan,
         "extra": rd.extra,
+        "pz": rd.extra.get("personalize"),
     }
 
 

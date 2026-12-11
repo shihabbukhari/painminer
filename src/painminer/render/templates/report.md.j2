@@ -10,6 +10,8 @@
 {% endif %}
 *Pain Miner {{ meta.version }} · {{ stats.threads }} threads and {{ stats.comments }} comments read · {{ stats.pains_verified }} verified pain points · {{ stats.themes }} themes · data from {{ stats.date_min or "n/a" }} to {{ stats.date_max or "n/a" }} · generated {{ generated }}*
 
+{% if pz %}{% include "goal.md.j2" %}
+{% endif %}
 ## 1. One-line summary
 
 {{ syn.one_line_summary if syn else "No synthesis available." }}

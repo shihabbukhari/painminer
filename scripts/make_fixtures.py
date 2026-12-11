@@ -78,6 +78,11 @@ THEMES: dict[str, dict] = {
             "I just want free view-only seats for clients.",
             "I wish there was usage-based pricing instead of seats.",
         ],
+        "praise": [
+            "Basecamp's flat pricing works great, adding clients costs nothing.",
+            "Trello's pricing is great for us, viewers don't need paid seats.",
+        ],
+        "praise_rate": 0.3,
         "weight": 1.6,
         "trend": 1.4,
     },
@@ -95,6 +100,11 @@ THEMES: dict[str, dict] = {
             "I just want something that loads instantly like Linear.",
             "I wish it was a native app that doesn't lag.",
         ],
+        "praise": [
+            "Linear loads big boards instantly, it's great.",
+            "Linear is fast even with thousands of tasks, love it.",
+        ],
+        "praise_rate": 0.4,
         "weight": 1.5,
         "trend": 1.2,
     },
@@ -111,6 +121,11 @@ THEMES: dict[str, dict] = {
             "I just want simple lists, boards and due dates.",
             "I wish there was a simple mode that hides everything else.",
         ],
+        "praise": [
+            "Trello is simple and works well, no learning curve at all.",
+            "Basecamp keeps features simple and the team loves it.",
+        ],
+        "praise_rate": 0.3,
         "weight": 1.3,
         "trend": 1.0,
     },
@@ -127,6 +142,8 @@ THEMES: dict[str, dict] = {
             "I'd pay more for Notion with real dependencies and timelines.",
             "I wish it had a proper timeline view with dependencies.",
         ],
+        "praise": ["Asana's timeline view handles task dependencies well."],
+        "praise_rate": 0.05,
         "weight": 1.2,
         "trend": 1.1,
     },
@@ -139,6 +156,8 @@ THEMES: dict[str, dict] = {
             "Notifications on the {p} mobile app don't open the right task, which is so annoying.",
         ],
         "wishes": ["I want a mobile app that lets me add a task in one tap."],
+        "praise": ["Trello's mobile app works well for quick updates."],
+        "praise_rate": 0.06,
         "weight": 0.9,
         "trend": 0.9,
     },
@@ -152,6 +171,8 @@ THEMES: dict[str, dict] = {
             "Automations in {p} randomly fail with an error and nobody notices for days.",
         ],
         "wishes": ["I just need it to never lose data, that's the bare minimum."],
+        "praise": ["Linear has been reliable for us, no lost updates in a year."],
+        "praise_rate": 0.12,
         "weight": 1.1,
         "trend": 1.3,
     },
@@ -169,6 +190,8 @@ THEMES: dict[str, dict] = {
             "I wish clients could see progress without an account.",
             "I want a branded client view with just milestones and files.",
         ],
+        "praise": [],
+        "praise_rate": 0.0,
         "weight": 1.3,
         "trend": 1.5,
     },
@@ -181,6 +204,8 @@ THEMES: dict[str, dict] = {
             "Exporting time logs from {p} to invoices is a manual mess.",
         ],
         "wishes": ["I would pay for time tracking and invoicing built right into the task list."],
+        "praise": ["Basecamp works fine with Harvest for time tracking."],
+        "praise_rate": 0.04,
         "weight": 1.0,
         "trend": 1.0,
     },
@@ -193,6 +218,8 @@ THEMES: dict[str, dict] = {
             "We got double charged by {p} and nobody answers support emails.",
         ],
         "wishes": ["I want a real human to answer within a day."],
+        "praise": ["Basecamp support answered our billing ticket within an hour, great."],
+        "praise_rate": 0.1,
         "weight": 0.8,
         "trend": 0.8,
     },
@@ -205,6 +232,11 @@ THEMES: dict[str, dict] = {
             "Configuring Jira boards is a full-time job at our company.",
         ],
         "wishes": ["I wish Jira had sane defaults that just work for small teams."],
+        "praise": [
+            "Linear needs zero setup and no custom fields, love it.",
+            "Linear was set up in an afternoon, the team loves it.",
+        ],
+        "praise_rate": 0.3,
         "weight": 0.9,
         "trend": 0.9,
     },
@@ -217,6 +249,8 @@ THEMES: dict[str, dict] = {
             "{p} limits automations on the cheaper tier so it's useless for us.",
         ],
         "wishes": ["I want transparent pricing that doesn't change every year."],
+        "praise": ["Trello's free plan works well, the basic features are not paywalled."],
+        "praise_rate": 0.05,
         "weight": 1.0,
         "trend": 1.6,
     },
@@ -228,6 +262,8 @@ THEMES: dict[str, dict] = {
             "I get 200 emails a day from {p}, the notification settings are confusing.",
         ],
         "wishes": ["I wish it sent one daily digest instead of every little change."],
+        "praise": ["Linear's notifications are great, one clean inbox."],
+        "praise_rate": 0.15,
         "weight": 0.7,
         "trend": 1.0,
     },
@@ -351,8 +387,10 @@ def make() -> list[dict]:
             cid = f"fixture:c{n:04d}_{c:02d}"
             if r < 0.10:
                 text = rng.choice(NEUTRAL)
-            elif r < 0.18:
+            elif r < 0.12:
                 text = praise(rng, p)
+            elif r < 0.12 + 0.25 * THEMES[key]["praise_rate"] and THEMES[key]["praise"]:
+                text = rng.choice(THEMES[key]["praise"])
             elif r < 0.22:
                 text = rng.choice(SPAM)
             else:
