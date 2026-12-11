@@ -46,6 +46,8 @@ class Source(ABC):
     name: str = "base"
     #: Whether the source has communities (subreddits) worth verifying and searching inside.
     has_communities: bool = False
+    # Bump when a source changes how it searches, so cached results from before are not reused.
+    search_version: str = "1"
 
     async def check_communities(self, names: list[str]) -> list[Community]:
         """Verify that proposed communities exist and are active. Default: accept all."""

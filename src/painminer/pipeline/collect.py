@@ -77,7 +77,7 @@ async def collect(
         for i, spec in enumerate(specs):
             if len(pool) >= quota * POOL_FACTOR:
                 break
-            key = spec.key(source.name)
+            key = f"{spec.key(source.name)}|v{source.search_version}"
             ids = cache.get_search(key)
             if ids is not None:
                 posts = cache.get_items(ids)

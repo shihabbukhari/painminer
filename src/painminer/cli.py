@@ -708,7 +708,7 @@ def build(
         None, False, False, fixtures, need_sources=False, products=p.get("products"), host=True
     )
     ext, _ = load_host_extractions(run_dir)
-    llm = HostLLM(ext, env.tracker, products=p.get("products") or [])
+    llm = HostLLM(ext, env.tracker, products=p.get("products") or [], run_dir=Path(run_dir))
     opts = RunOptions(
         context=rd.meta.context,
         topic=rd.meta.topic,
@@ -728,6 +728,11 @@ def build(
         finally:
             await _close(env)
         print_done(done)
+        if not llm.themes_named_by_claude:
+            console.print(
+                f"[dim]Theme names are rule-based. For better names, follow "
+                f"{Path(run_dir) / 'claude' / 'THEMES.md'} and run build again.[/dim]"
+            )
         if llm.fallback:
             console.print(
                 f"[dim]{llm.fallback:,} items Claude did not answer used the rule-based "

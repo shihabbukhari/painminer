@@ -120,3 +120,34 @@ async def test_host_llm_falls_back_per_item() -> None:
     )
     assert data["items"][0]["pains"] == [{"quote": "q"}]
     assert llm.covered == 1 and llm.fallback == 1
+
+
+def test_host_llm_uses_claude_theme_names_only_for_matching_clusters(tmp_path: Path) -> None:
+    from painminer.llm_host import cluster_signature
+
+    clusters = [
+        {"id": 0, "pains": ["Jira is slow"], "size": 1, "products": []},
+        {"id": 1, "pains": ["Seats cost too much"], "size": 1, "products": []},
+    ]
+    llm = HostLLM({}, run_dir=tmp_path)
+    default = llm._task_name_themes({"topic": "pm", "clusters": clusters})
+    assert (tmp_path / "claude" / "THEMES.md").exists() and not llm.themes_named_by_claude
+    names = {
+        "signature": cluster_signature(clusters),
+        "themes": [
+            {
+                "cluster_ids": [0],
+                "name": "Slow tools",
+                "summary": "s",
+                "wish_summary": "w",
+                "sentiment": "angry",
+            }
+        ],
+    }
+    (tmp_path / "claude" / "themes.json").write_text(json.dumps(names))
+    named = llm._task_name_themes({"topic": "pm", "clusters": clusters})["themes"]
+    assert named[0]["name"] == "Slow tools"
+    assert named[1]["name"] == default["themes"][1]["name"]
+    names["signature"] = "stale"
+    (tmp_path / "claude" / "themes.json").write_text(json.dumps(names))
+    assert llm._task_name_themes({"topic": "pm", "clusters": clusters}) == default

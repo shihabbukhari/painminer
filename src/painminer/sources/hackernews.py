@@ -16,6 +16,48 @@ from painminer.textutil import clean_source_text
 
 ALGOLIA = "https://hn.algolia.com/api/v1"
 YEAR = 365 * 24 * 3600
+# HN is much smaller than Reddit: look back three years and keep only threads people discussed.
+HN_LOOKBACK = 3 * YEAR
+MIN_COMMENTS = 5
+# Reddit-style phrasing ("switching from X", "hate X") makes Algolia match loosely on HN.
+FILLER = {
+    "hate",
+    "hating",
+    "frustrated",
+    "frustrating",
+    "problem",
+    "problems",
+    "with",
+    "from",
+    "switching",
+    "switch",
+    "to",
+    "too",
+    "expensive",
+    "is",
+    "my",
+    "i",
+    "the",
+    "a",
+    "of",
+    "for",
+}
+GENERIC = {"alternative", "alternatives", "tool", "tools", "software", "app", "apps", "platform"}
+
+
+def hn_query(query: str) -> tuple[str, list[str]]:
+    """Strip filler words; return the query to send and the words a hit must mention."""
+    words = re.findall(r"[\w.+#-]+", query.lower())
+    core = [w for w in words if w not in FILLER] or words
+    anchors = [w for w in core if w not in GENERIC] or core
+    return " ".join(core), anchors
+
+
+def mentions_all(text: str, words: list[str]) -> bool:
+    low = text.lower()
+    return all(re.search(rf"(?<![\w]){re.escape(w)}(?![\w])", low) for w in words)
+
+
 _TAG = re.compile(r"<[^>]+>")
 
 
@@ -31,6 +73,7 @@ def hn_text(raw: str | None) -> str:
 class HackerNewsSource(Source):
     name = "hackernews"
     has_communities = False
+    search_version = "3"
 
     def __init__(self, client: httpx.AsyncClient | None = None, min_interval: float = 0.2) -> None:
         self.http = client or httpx.AsyncClient(
@@ -61,21 +104,32 @@ class HackerNewsSource(Source):
         return None
 
     async def search(self, spec: SearchSpec) -> list[Item]:
-        path = "/search" if spec.sort == "relevance" else "/search_by_date"
-        params: dict[str, Any] = {
-            "query": spec.query,
-            "tags": "story",
-            "hitsPerPage": min(100, spec.limit),
-        }
-        if spec.time_filter == "year":
+        # Always rank by relevance: search_by_date returns the newest loose matches, which
+        # on HN are mostly unrelated Show HN posts.
+        query, anchors = hn_query(spec.query)
+        filters = [f"num_comments>={MIN_COMMENTS}"]
+        if spec.time_filter != "all":
             import time
 
-            params["numericFilters"] = f"created_at_i>{int(time.time() - YEAR)}"
+            filters.append(f"created_at_i>{int(time.time() - HN_LOOKBACK)}")
+        params: dict[str, Any] = {
+            "query": query,
+            "tags": "story",
+            "hitsPerPage": min(100, spec.limit),
+            "numericFilters": ",".join(filters),
+        }
+        path = "/search"
         data = await self._get(path, params)
         items = []
         for hit in (data or {}).get("hits", []):
             oid = hit.get("objectID")
             if not oid:
+                continue
+            title = clean_source_text(hit.get("title") or "")
+            body = hn_text(hit.get("story_text"))
+            # The title must name the topic; Ask/Tell HN posts may name it in their text.
+            text_post = title.lower().startswith(("ask hn", "tell hn"))
+            if not mentions_all(f"{title}\n{body}" if text_post else title, anchors):
                 continue
             pid = f"hackernews:{oid}"
             items.append(
@@ -85,8 +139,8 @@ class HackerNewsSource(Source):
                     kind="post",
                     thread_id=pid,
                     community="hackernews",
-                    title=clean_source_text(hit.get("title") or ""),
-                    body=hn_text(hit.get("story_text")),
+                    title=title,
+                    body=body,
                     score=int(hit.get("points") or 0),
                     created_utc=float(hit.get("created_at_i") or 0),
                     permalink=f"https://news.ycombinator.com/item?id={oid}",

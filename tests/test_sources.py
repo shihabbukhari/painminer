@@ -5,7 +5,7 @@ import respx
 
 from painminer.models import Item
 from painminer.sources.base import SearchSpec
-from painminer.sources.hackernews import HackerNewsSource, hn_text
+from painminer.sources.hackernews import HackerNewsSource, hn_query, hn_text, mentions_all
 from painminer.sources.reddit import RedditSource, user_agent
 
 TOKEN = {"access_token": "tok", "expires_in": 3600}
@@ -189,6 +189,16 @@ async def test_hackernews_search_and_comments() -> None:
     cs = await hn.fetch_comments(posts[0], 10)
     assert [c.body for c in cs] == ["Configuring it is a nightmare's", "agreed"]
     assert cs[0].permalink == "https://news.ycombinator.com/item?id=2"
+
+
+def test_hn_query_strips_reddit_phrasing() -> None:
+    assert hn_query("switching from Asana") == ("asana", ["asana"])
+    assert hn_query("project management tools frustrated") == (
+        "project management tools",
+        ["project", "management"],
+    )
+    assert mentions_all("Ask HN: Asana or Jira?", ["asana"])
+    assert not mentions_all("Clicks Communicator", ["clickup"])
 
 
 def test_hn_text() -> None:

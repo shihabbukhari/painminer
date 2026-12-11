@@ -58,6 +58,10 @@ It verifies every quote, groups pains into themes, ranks opportunities, and writ
 - `report.md`: the written report with the goal section and a 3-step action plan.
 - `data/`: pains, themes, opportunities, personas, language bank as JSON and CSV.
 
+Then name the themes: read `claude/THEMES.md` (the clusters build made), write `claude/themes.json`
+in the format it shows (keep its `signature`), and run `painminer build <run folder>` again. Without
+this step the theme names are rule-based and read awkwardly.
+
 Run `build` again after adding more lines; it rebuilds from your extractions.
 
 ## 5. Tell the user

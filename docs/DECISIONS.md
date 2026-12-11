@@ -72,3 +72,9 @@ Short records of choices made while building Pain Miner, with the reason for eac
 
 **33. Overview leads with the top finding, then the full ranked list.** Chosen from three directions built from Mobbin references (ranked list: Churnkey, Tally, Shopify; metric strip and big chart: Semrush, Front, Slack; top finding first: Churnkey, Profound, Mixpanel). The user picked the top finding plus the whole ranked list. For the `idea` goal, the goal panel no longer repeats the same five cards: what to build first is shown on each ranked row.
 
+
+
+**34. Hacker News search favors on-topic, discussed threads.** Sorting by date returned the newest loose matches, mostly unrelated Show HN posts. The source now strips Reddit-style filler ("switching from", "hate"), ranks by relevance, keeps threads with at least 5 comments from the last three years, and requires the title (or an Ask/Tell HN body) to name the topic. A `search_version` in the cache key keeps old cached searches from being reused after such changes.
+
+**35. In skill mode Claude names the themes.** `build` writes the clusters to `claude/THEMES.md` with a signature; Claude writes `claude/themes.json` and builds again. Names apply only when the signature matches the current clusters, so stale names never land on different pains.
+\n

@@ -9,6 +9,7 @@ the rule-based extractor, and every other task (filter, clustering names, person
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,8 @@ from painminer.llm_offline import OfflineLLM
 
 HOST_DIR = "claude"
 HOST_FILE = "pains.jsonl"
+THEMES_TODO = "THEMES.md"
+THEMES_FILE = "themes.json"
 
 
 def load_host_extractions(run_dir: Path) -> tuple[dict[str, dict[str, Any]], list[str]]:
@@ -55,11 +58,49 @@ class HostLLM(OfflineLLM):
         extractions: dict[str, dict[str, Any]],
         tracker: CostTracker | None = None,
         products: list[str] | None = None,
+        run_dir: Path | None = None,
     ) -> None:
         super().__init__(tracker, products=products)
         self.extractions = extractions
+        self.run_dir = run_dir
         self.covered = 0
         self.fallback = 0
+        self.themes_named_by_claude = False
+
+    def _task_name_themes(self, p: dict[str, Any]) -> dict[str, Any]:
+        """Rule-based names, unless Claude named these exact clusters in claude/themes.json."""
+        default = super()._task_name_themes(p)
+        if self.run_dir is None:
+            return default
+        clusters = p["clusters"]
+        sig = cluster_signature(clusters)
+        folder = self.run_dir / HOST_DIR
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / THEMES_TODO).write_text(
+            render_theme_todo(p.get("topic", ""), clusters, sig), encoding="utf-8"
+        )
+        path = folder / THEMES_FILE
+        if not path.exists():
+            return default
+        try:
+            named = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return default
+        if named.get("signature") != sig:
+            return default
+        ids = {int(c["id"]) for c in clusters}
+        themes: list[dict[str, Any]] = []
+        used: set[int] = set()
+        for t in named.get("themes") or []:
+            cids = [int(c) for c in t.get("cluster_ids") or [] if int(c) in ids - used]
+            if not cids or not str(t.get("name") or "").strip():
+                continue
+            used.update(cids)
+            themes.append({**t, "cluster_ids": cids})
+        # Clusters Claude skipped keep their rule-based names.
+        themes += [t for t in default["themes"] if t["cluster_ids"][0] not in used]
+        self.themes_named_by_claude = True
+        return {"themes": themes}
 
     def _task_filter(self, p: dict[str, Any]) -> dict[str, Any]:
         # Claude judges relevance while it reads, so only drop spam and empty items here.
@@ -91,3 +132,40 @@ class HostLLM(OfflineLLM):
 
     def _needs_fallback(self, p: dict[str, Any]) -> bool:
         return any(str(it.get("item_id", "")) not in self.extractions for it in p["items"])
+
+
+def cluster_signature(clusters: list[dict[str, Any]]) -> str:
+    raw = json.dumps([[c["id"], sorted(c.get("pains") or [])] for c in clusters], sort_keys=True)
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def render_theme_todo(topic: str, clusters: list[dict[str, Any]], sig: str) -> str:
+    out = [
+        f"# Name the themes · topic: {topic}",
+        "",
+        "Pain Miner grouped the verified pains into the clusters below. Write "
+        f"claude/{THEMES_FILE} and run `painminer build` again:",
+        "",
+        "```json",
+        '{"signature": "' + sig + '", "themes": [{"cluster_ids": [0], "name": "...", '
+        '"summary": "...", "wish_summary": "...", "sentiment": "frustrated"}]}',
+        "```",
+        "",
+        "- name: 3 to 8 words saying what hurts, in the users' terms (e.g. \"Per-seat pricing "
+        'punishes occasional users"). No product names unless the theme is about one product.',
+        "- summary: one or two plain sentences. wish_summary: what they want instead, or "
+        '"No clear wish stated." sentiment: angry, frustrated or resigned.',
+        "- Put two cluster ids in one theme only if they are clearly the same problem. "
+        "A cluster that mixes unrelated pains: name it after its largest group.",
+        "- Keep the signature exactly as written; it ties the names to these clusters.",
+        "",
+    ]
+    for c in clusters:
+        prods = ", ".join(str(x[0]) for x in (c.get("products") or [])[:4])
+        out.append(
+            f"## Cluster {c['id']} · {c.get('size', len(c['pains']))} pains"
+            + (f" · products: {prods}" if prods else "")
+        )
+        out += [f"- {x}" for x in c["pains"][:25]]
+        out.append("")
+    return "\n".join(out)
