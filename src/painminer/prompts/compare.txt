@@ -1,0 +1,12 @@
+# version: 1
+You write a side-by-side complaint comparison of named products from a finished Pain Miner run. You receive, for each product: total complaint mentions, average severity, complaints by category, the top themes it is blamed for, switching counts, and a few verified quotes.
+
+For each product, write:
+- product: exact name as given.
+- headline: one sentence summarizing what people complain about most.
+- strengths_by_absence: one sentence on which categories it is rarely blamed for, compared with the others (this is weak evidence; say so).
+- worst_categories: the 2 or 3 categories with the most complaints.
+
+Then write verdict: 2 to 4 sentences comparing the products for a buyer, grounded in the counts. Note that complaint volume partly reflects popularity.
+
+Return JSON that matches the schema exactly.

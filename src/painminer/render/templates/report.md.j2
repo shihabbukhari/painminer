@@ -1,0 +1,108 @@
+# What people hate about {{ meta.topic }}
+
+{% if meta.synthetic %}
+> **Example data.** This report was generated from synthetic fixture posts that ship with Pain Miner, not from real Reddit or Hacker News threads. Product names are used for illustration only.
+
+{% endif %}
+{% if meta.partial %}
+> **Partial report.** {{ meta.partial_reason }}
+
+{% endif %}
+*Pain Miner {{ meta.version }} · {{ stats.threads }} threads and {{ stats.comments }} comments read · {{ stats.pains_verified }} verified pain points · {{ stats.themes }} themes · data from {{ stats.date_min or "n/a" }} to {{ stats.date_max or "n/a" }} · generated {{ generated }}*
+
+## 1. One-line summary
+
+{{ syn.one_line_summary if syn else "No synthesis available." }}
+
+## 2. Top findings
+
+Ranked by frequency × severity.
+
+{% for f in findings %}
+{{ loop.index }}. **{{ f.title | md }}.** {{ f.detail | md }}
+{% else %}
+No findings: not enough verified evidence.
+{% endfor %}
+
+## 3. Themes at a glance
+
+| # | Theme | Mentions | Threads | Severity | Products blamed | Key wish |
+|---|---|---:|---:|---:|---|---|
+{% for t in themes %}
+| {{ loop.index }} | [{{ t.name | md }}](#theme-{{ t.id }}) | {{ t.count }} | {{ t.unique_threads }} | {{ t.severity_avg | one }} | {{ t.top_products[:3] | map(attribute=0) | join(", ") | md or "–" }} | {{ t.wish_summary | md }} |
+{% endfor %}
+
+## 4. Themes in detail
+
+{% for t in themes %}
+<a id="theme-{{ t.id }}"></a>
+### 4.{{ loop.index }} {{ t.name }}
+
+{{ t.summary }}
+
+- **Mentions:** {{ t.count }} pains in {{ t.unique_threads }} threads · average severity {{ t.severity_avg | one }}/5 · sentiment: {{ t.sentiment }}
+- **Products blamed:** {% if t.top_products %}{{ t.top_products | map("join", " (") | join("), ") }}){% else %}none named{% endif %}
+
+- **What people wish for:** {{ t.wish_summary or "No clear wish stated." }}
+- **Signals:** {{ t.wtp_count }} willingness-to-pay · {{ t.switching_count }} switching
+
+{% for q in t.top_quotes %}
+> "{{ q.quote | md }}"
+> — {{ q.community }}, severity {{ q.severity }}/5 · [source]({{ q.permalink }})
+
+{% endfor %}
+{% endfor %}
+## 5. Opportunities
+
+*This section is interpretation, not data. Evidence counts come from the themes each opportunity draws on.*
+
+{% if syn and syn.opportunities %}
+| # | Opportunity | Who it's for | Evidence |
+|---|---|---|---|
+{% for o in syn.opportunities %}
+| {{ loop.index }} | **{{ o.title | md }}**: {{ o.gap | md }} | {{ o.who | md }} | {{ o.evidence_pains }} pains, {{ o.evidence_threads }} threads ({{ o.theme_ids | map("theme_name", by_id) | join(", ") | md }}) |
+{% endfor %}
+{% else %}
+No opportunities identified.
+{% endif %}
+
+## 6. Product leaderboard
+
+Most-complained-about products. Volume partly reflects popularity, not only quality.
+
+| Product | Complaints | Avg severity | Switching | Top themes | Summary |
+|---|---:|---:|---:|---|---|
+{% for p in products %}
+| {{ p.name | md }} | {{ p.mentions }} | {{ p.severity_avg | one }} | {{ p.switching_count }} | {{ p.top_themes | map(attribute=0) | join("; ") | md }} | {{ (syn.product_notes.get(p.name, "") if syn else "") | md }} |
+{% else %}
+| – | – | – | – | – | No products named. |
+{% endfor %}
+
+## 7. Willingness to pay and switching
+
+**Willingness to pay.** {{ syn.wtp_summary if syn else "" }}
+
+{% for p in wtp_quotes %}
+> "{{ p.quote | md }}" — {{ p.display_community }} · [source]({{ p.permalink }})
+
+{% endfor %}
+**Switching.** {{ syn.switching_summary if syn else "" }}
+
+{% for p in switch_quotes %}
+> "{{ p.quote | md }}" — {{ p.display_community }} · [source]({{ p.permalink }})
+
+{% endfor %}
+## 8. Limits of this research
+
+- **Sample:** {{ stats.threads }} threads and {{ stats.comments }} comments{% if communities %} from {{ communities | length }} communities{% endif %}; {{ stats.relevant_items }} items were judged relevant by the filter model.
+- **Date range:** {{ stats.date_min or "n/a" }} to {{ stats.date_max or "n/a" }}.
+- **Quote verification:** {{ stats.pains_verified }} of {{ stats.pains_extracted }} extracted quotes were found verbatim in their source ({{ stats.verification_rate | pct }}); {{ stats.pains_dropped }} were dropped. Every quote in this report is verified.
+- **Bias:** Reddit and Hacker News over-represent vocal, technical and unhappy users. Counts show what people complain about, not market share or how common a problem is among all users.
+- **Model judgment:** relevance, categories, severity and user types are model estimates. Themes come from automatic clustering and may merge or split related problems.
+- **Cost:** ${{ "%.2f" | format(meta.total_cost) }} in model usage.
+
+## 9. Appendix: threads used
+
+{% for t in threads %}
+- [{{ t.community }}]({{ t.link }}) · {{ t.pains }} pain{{ "s" if t.pains != 1 }}
+{% endfor %}

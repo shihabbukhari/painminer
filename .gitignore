@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Pain Miner output and local state
+reports/
+*.db
+*.db-wal
+*.db-shm
+.env
+.painminer/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

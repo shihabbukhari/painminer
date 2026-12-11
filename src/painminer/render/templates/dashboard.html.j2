@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title | e }}</title>
+<style>
+:root {
+  --bg: #f7f7f8; --panel: #ffffff; --text: #1d1d22; --muted: #6b6b76; --line: #e6e6ea;
+  --accent: #5b5bd6; --accent-soft: rgba(91, 91, 214, .12); --warn: #b4540a; --good: #1f8a5b;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #111114; --panel: #1a1a1f; --text: #ececf1; --muted: #9a9aa6; --line: #2a2a31;
+  --accent: #8b8bf0; --accent-soft: rgba(139, 139, 240, .16); --warn: #f0a35e; --good: #5fd39c;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font);
+  font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
+header.top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between;
+  flex-wrap: wrap; margin-bottom: 20px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; font-weight: 650; letter-spacing: -.01em; }
+h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+.sub { color: var(--muted); font-size: 14px; max-width: 760px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button, select, input { font: inherit; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.banner { border: 1px solid var(--line); background: var(--accent-soft); border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
+.banner.warn { background: rgba(240,163,94,.14); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+  margin-bottom: 18px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow); }
+.kpi .v { font-size: 24px; font-weight: 650; letter-spacing: -.01em; }
+.kpi .l { color: var(--muted); font-size: 12.5px; }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+  overflow-x: auto; }
+nav.tabs button { border: none; background: none; border-radius: 0; padding: 10px 14px;
+  color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+nav.tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.tab { display: none; }
+.tab.on { display: block; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+.c6 { grid-column: span 6; } .c12 { grid-column: span 12; } .c4 { grid-column: span 4; }
+.c8 { grid-column: span 8; }
+.chart { width: 100%; height: 360px; }
+.chart.tall { height: 440px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hint { color: var(--muted); font-size: 12.5px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.filters input[type=search] { flex: 1 1 220px; min-width: 0; }
+.filters select { flex: 1 1 150px; min-width: 0; max-width: 100%; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; min-height: 4px; }
+.chip { background: var(--accent-soft); color: var(--text); border: 1px solid transparent;
+  border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+.chip b { font-weight: 600; }
+.quote { border-top: 1px solid var(--line); padding: 14px 2px; }
+.quote:first-child { border-top: none; }
+.quote blockquote { margin: 0 0 6px; font-size: 15px; }
+.quote .pain { color: var(--muted); font-size: 13.5px; margin-bottom: 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--muted); }
+.sev { display: inline-block; padding: 0 7px; border-radius: 6px; background: var(--accent-soft);
+  color: var(--text); }
+.sev.s4, .sev.s5 { background: rgba(214, 91, 91, .16); }
+.opps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.opp h3 { margin: 0 0 6px; font-size: 16px; }
+.opp .ev { margin-top: 10px; font-size: 13px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+.nochart { display: none; }
+body.no-echarts .chart { display: none; }
+body.no-echarts .nochart { display: block; color: var(--muted); font-size: 13px; }
+footer { color: var(--muted); font-size: 12.5px; margin-top: 32px; }
+@media (max-width: 900px) {
+  .c6, .c4, .c8 { grid-column: span 12; }
+  .wrap { padding: 18px 14px 48px; }
+  h1 { font-size: 22px; }
+  .chart { height: 300px; } .chart.tall { height: 360px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="title"></h1>
+      <div class="sub" id="summary"></div>
+    </div>
+    <div class="actions">
+      <button id="themeToggle" type="button" aria-label="Toggle dark mode">◐ Theme</button>
+      <button id="exportCsv" type="button" class="primary">Export CSV</button>
+    </div>
+  </header>
+  <div id="banners"></div>
+  <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <div class="chips" id="chips" aria-live="polite"></div>
+
+  <section class="tab" id="tab-overview" data-label="Overview">
+    <div class="grid">
+      <div class="card c6">
+        <div class="card-head"><h2>Themes by mentions</h2><span class="hint">click a bar to filter</span></div>
+        <div class="chart tall" id="ch-bar"></div><div class="nochart">Charts need one online load (cdn.jsdelivr.net).</div>
+      </div>
+      <div class="card c6">
+        <div class="card-head"><h2>Frequency vs. severity</h2><span class="hint">x = mentions · y = avg severity · size = threads</span></div>
+        <div class="chart tall" id="ch-bubble"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c12">
+        <div class="card-head"><h2>Which product fails at what</h2><span class="hint">complaints per product × theme</span></div>
+        <div class="chart tall" id="ch-heat"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c8">
+        <div class="card-head"><h2>Theme mentions over time</h2><span class="hint">by month</span></div>
+        <div class="chart" id="ch-trend"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c4">
+        <div class="card-head"><h2>Categories → themes</h2></div>
+        <div class="chart" id="ch-tree"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-quotes" data-label="Quote explorer">
+    <div class="card">
+      <div class="filters" role="search">
+        <input type="search" id="q" placeholder="Search quotes and pains…" aria-label="Search quotes">
+        <select id="f-theme" aria-label="Theme"></select>
+        <select id="f-product" aria-label="Product"></select>
+        <select id="f-comm" aria-label="Community"></select>
+        <select id="f-ut" aria-label="User type"></select>
+        <select id="f-sev" aria-label="Minimum severity"></select>
+      </div>
+      <div class="hint" id="qcount"></div>
+      <div id="quotes"></div>
+      <div style="text-align:center;margin-top:12px"><button id="more" type="button">Show more</button></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-opps" data-label="Opportunities">
+    <p class="hint">Interpretation, not data: gaps no product in the sample serves well. Evidence counts come from the themes each opportunity draws on.</p>
+    <div class="opps" id="opps"></div>
+    <div class="card" style="margin-top:16px">
+      <h2>Product leaderboard</h2>
+      <div class="table-wrap"><table id="prodTable"></table></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-compare" data-label="Compare" data-optional="compare">
+    <div class="grid">
+      <div class="card c12">
+        <h2 id="cmpTitle">Side-by-side comparison</h2>
+        <p id="cmpVerdict"></p>
+        <div class="chart" id="ch-compare"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c12"><div class="table-wrap"><table id="cmpTable"></table></div></div>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script type="application/json" id="pm-data">{{ data_json | safe }}</script>
+<script src="{{ echarts_url }}" defer></script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("pm-data").textContent);
+const S = { theme: "", product: "", comm: "", ut: "", sev: 1, q: "", shown: 60 };
+const charts = {};
+const themeById = Object.fromEntries(D.themes.map(t => [t.id, t]));
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString("en-US");
+const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+
+/* ---------- theme ---------- */
+function applyTheme(mode) {
+  document.documentElement.setAttribute("data-theme", mode);
+  try { localStorage.setItem("pm-theme", mode); } catch (e) {}
+}
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem("pm-theme"); } catch (e) {}
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved || (prefersDark ? "dark" : "light"));
+})();
+
+/* ---------- filtering ---------- */
+function matches(p, ignore) {
+  if (ignore !== "theme" && S.theme && p.t !== S.theme) return false;
+  if (ignore !== "product" && S.product && !p.prods.includes(S.product)) return false;
+  if (S.comm && p.comm !== S.comm) return false;
+  if (S.ut && p.ut !== S.ut) return false;
+  if (p.sev < S.sev) return false;
+  if (S.q) {
+    const hay = (p.quote + " " + p.pain + " " + p.prods.join(" ")).toLowerCase();
+    if (!hay.includes(S.q)) return false;
+  }
+  return true;
+}
+const filtered = ignore => D.pains.filter(p => matches(p, ignore));
+
+function setFilter(key, value) {
+  S[key] = S[key] === value ? (key === "sev" ? 1 : "") : value;
+  S.shown = 60;
+  syncControls();
+  renderAll();
+}
+
+/* ---------- header, kpis, banners ---------- */
+function renderHeader() {
+  $("title").textContent = "What people hate about " + D.meta.topic;
+  $("summary").textContent = D.summary || "";
+  document.title = "Pain Miner · " + D.meta.topic;
+  const b = $("banners");
+  if (D.meta.synthetic) b.append(el("div", { class: "banner", text:
+    "Example data: generated from synthetic fixture posts that ship with Pain Miner, not real threads. Product names are illustrative." }));
+  if (D.meta.partial) b.append(el("div", { class: "banner warn", text: "Partial report. " + D.meta.partial_reason }));
+  $("footer").textContent = `Pain Miner ${D.meta.version} · generated ${D.meta.generated} · every quote verified verbatim against its source · model cost $${D.kpis.cost.toFixed(2)}`;
+}
+
+function renderKpis() {
+  const k = D.kpis;
+  const n = filtered().length;
+  const items = [
+    [fmt(k.threads), "threads read"],
+    [fmt(k.comments), "comments read"],
+    [fmt(n) + (n !== k.pains ? " / " + fmt(k.pains) : ""), "verified pains" + (n !== k.pains ? " (filtered)" : "")],
+    [fmt(k.themes), "themes"],
+    [(k.verification_rate * 100).toFixed(1) + "%", "quotes verified (" + fmt(k.dropped) + " dropped)"],
+    [(k.date_min || "–") + " → " + (k.date_max || "–"), "date range"],
+  ];
+  const box = $("kpis");
+  box.replaceChildren(...items.map(([v, l]) => el("div", { class: "kpi" },
+    el("div", { class: "v", text: v }), el("div", { class: "l", text: l }))));
+}
+
+function renderChips() {
+  const chips = [];
+  const add = (key, label, val) => chips.push(el("span", { class: "chip", role: "button", tabindex: "0",
+    title: "Remove filter", onclick: () => setFilter(key, S[key]) }, label + ": ", el("b", { text: val }), " ✕"));
+  if (S.theme) add("theme", "Theme", themeById[S.theme] ? themeById[S.theme].name : S.theme);
+  if (S.product) add("product", "Product", S.product);
+  if (S.comm) add("comm", "Community", S.comm);
+  if (S.ut) add("ut", "User type", S.ut);
+  if (S.sev > 1) add("sev", "Severity ≥", String(S.sev));
+  if (S.q) add("q", "Search", S.q);
+  if (chips.length > 1) chips.push(el("span", { class: "chip", role: "button", tabindex: "0", onclick: () => {
+    Object.assign(S, { theme: "", product: "", comm: "", ut: "", sev: 1, q: "" }); syncControls(); renderAll(); } }, "Clear all"));
+  $("chips").replaceChildren(...chips);
+}
+
+/* ---------- charts ---------- */
+function baseOpts() {
+  return {
+    textStyle: { fontFamily: cssVar("--font"), color: cssVar("--text") },
+    grid: { left: 12, right: 24, top: 16, bottom: 12, containLabel: true },
+    tooltip: { backgroundColor: cssVar("--panel"), borderColor: cssVar("--line"),
+      textStyle: { color: cssVar("--text") }, confine: true },
+    animationDuration: 300,
+  };
+}
+const axisStyle = () => ({ axisLine: { lineStyle: { color: cssVar("--line") } },
+  axisLabel: { color: cssVar("--muted") }, splitLine: { lineStyle: { color: cssVar("--line") } } });
+const short = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+function chart(id) {
+  if (!window.echarts) return null;
+  const node = $(id);
+  if (!node || node.offsetParent === null) return null; // hidden tab: render on show
+  if (!charts[id]) {
+    charts[id] = echarts.init(node, null, { renderer: "canvas" });
+  }
+  return charts[id];
+}
+
+function themeCounts(ps) {
+  const c = {};
+  for (const p of ps) { c[p.t] = c[p.t] || { n: 0, sev: 0, threads: new Set() }; c[p.t].n++; c[p.t].sev += p.sev; c[p.t].threads.add(p.link.split("/").slice(0, 8).join("/")); }
+  return c;
+}
+
+function renderBar() {
+  const ch = chart("ch-bar"); if (!ch) return;
+  const c = themeCounts(filtered("theme"));
+  const rows = D.themes.map(t => ({ t, n: c[t.id] ? c[t.id].n : 0 })).sort((a, b) => a.n - b.n);
+  const accent = cssVar("--accent");
+  ch.setOption(Object.assign(baseOpts(), {
+    tooltip: Object.assign(baseOpts().tooltip, { trigger: "axis", axisPointer: { type: "shadow" } }),
+    xAxis: Object.assign({ type: "value" }, axisStyle()),
+    yAxis: Object.assign({ type: "category", data: rows.map(r => short(r.t.name, 34)) }, axisStyle(), { splitLine: { show: false } }),
+    series: [{ type: "bar", data: rows.map(r => ({ value: r.n, id: r.t.id,
+      itemStyle: { color: !S.theme || S.theme === r.t.id ? accent : cssVar("--line"), borderRadius: [0, 4, 4, 0] } })),
+      barMaxWidth: 18 }],
+  }), true);
+  ch.off("click"); ch.on("click", e => setFilter("theme", e.data.id));
+}
+
+function renderBubble() {
+  const ch = chart("ch-bubble"); if (!ch) return;
+  const c = themeCounts(filtered("theme"));
+  const pts = D.themes.filter(t => c[t.id]).map(t => {
+    const x = c[t.id]; return { id: t.id, name: t.name, value: [x.n, +(x.sev / x.n).toFixed(2), x.threads.size], quote: t.quote };
+  });
+  const xs = pts.map(p => p.value[0]).sort((a, b) => a - b), ys = pts.map(p => p.value[1]).sort((a, b) => a - b);
+  const med = a => a.length ? a[Math.floor(a.length / 2)] : 0;
+  const mx = med(xs), my = med(ys), maxT = Math.max(1, ...pts.map(p => p.value[2]));
+  const labelled = new Set([...pts].sort((a, b) => b.value[0] * b.value[1] - a.value[0] * a.value[1]).slice(0, 6).map(p => p.id));
+  const accent = cssVar("--accent");
+  ch.setOption(Object.assign(baseOpts(), {
+    grid: { left: 12, right: 24, top: 24, bottom: 28, containLabel: true },
+    tooltip: Object.assign(baseOpts().tooltip, { formatter: p => p.data.name ?
+      `<b>${esc(p.data.name)}</b><br>${p.data.value[0]} mentions · severity ${p.data.value[1]} · ${p.data.value[2]} threads` : "" }),
+    xAxis: Object.assign({ type: "value", name: "mentions", nameLocation: "middle", nameGap: 26 }, axisStyle()),
+    yAxis: Object.assign({ type: "value", min: 1, max: 5 }, axisStyle()),
+    series: [{
+      type: "scatter", data: pts,
+      symbolSize: d => 12 + 38 * Math.sqrt(d[2] / maxT),
+      itemStyle: { color: accent, opacity: .7, borderColor: cssVar("--panel"), borderWidth: 1 },
+      emphasis: { focus: "self" },
+      label: { show: true, formatter: p => labelled.has(p.data.id) ? short(p.data.name, 22) : "", position: "top", color: cssVar("--muted"), fontSize: 11 },
+      labelLayout: { hideOverlap: true },
+      markArea: { silent: true, itemStyle: { color: cssVar("--accent-soft") },
+        label: { color: cssVar("--muted"), position: "insideTopRight", fontSize: 11 },
+        data: [[{ name: "biggest opportunities", xAxis: mx, yAxis: my }, { xAxis: "max", yAxis: 5 }]] },
+    }],
+  }), true);
+  ch.off("click"); ch.on("click", e => e.data && e.data.id && setFilter("theme", e.data.id));
+}
+
+function renderHeat() {
+  const ch = chart("ch-heat"); if (!ch) return;
+  if (!D.products.length) { ch.clear(); return; }
+  const ps = filtered("product").filter(p => p.prods.length);
+  const ti = Object.fromEntries(D.themes.map((t, j) => [t.id, j]));
+  const pi = Object.fromEntries(D.products.map((p, i) => [p, i]));
+  const grid = {};
+  for (const p of ps) for (const pr of p.prods) if (pr in pi && p.t in ti) {
+    const k = pi[pr] + ":" + ti[p.t]; grid[k] = (grid[k] || 0) + 1;
+  }
+  const data = Object.entries(grid).map(([k, v]) => { const [i, j] = k.split(":").map(Number); return [j, i, v]; });
+  const max = Math.max(1, ...data.map(d => d[2]));
+  ch.setOption(Object.assign(baseOpts(), {
+    grid: { left: 12, right: 24, top: 8, bottom: 8, containLabel: true },
+    tooltip: Object.assign(baseOpts().tooltip, { formatter: p => `${esc(D.products[p.value[1]])} × ${esc(D.themes[p.value[0]].name)}: <b>${p.value[2]}</b>` }),
+    xAxis: Object.assign({ type: "category", data: D.themes.map(t => short(t.name, 18)), axisLabel: { rotate: 35, color: cssVar("--muted"), fontSize: 11, interval: 0 } }, { axisLine: { lineStyle: { color: cssVar("--line") } } }),
+    yAxis: Object.assign({ type: "category", data: D.products }, axisStyle(), { splitLine: { show: false } }),
+    visualMap: { min: 0, max, show: false, inRange: { color: [cssVar("--panel"), cssVar("--accent")] } },
+    series: [{ type: "heatmap", data, label: { show: true, color: cssVar("--text"), fontSize: 11 },
+      itemStyle: { borderColor: cssVar("--bg"), borderWidth: 2, borderRadius: 3 } }],
+  }), true);
+  ch.off("click"); ch.on("click", e => { S.product = D.products[e.value[1]]; S.theme = D.themes[e.value[0]].id; syncControls(); renderAll(); });
+}
+
+function renderTrend() {
+  const ch = chart("ch-trend"); if (!ch) return;
+  const ps = filtered();
+  const months = [...new Set(ps.map(p => p.month))].sort();
+  const c = themeCounts(ps);
+  const top = D.themes.filter(t => c[t.id]).sort((a, b) => c[b.id].n - c[a.id].n).slice(0, S.theme ? 1 : 6);
+  const series = top.map(t => {
+    const by = {}; for (const p of ps) if (p.t === t.id) by[p.month] = (by[p.month] || 0) + 1;
+    return { name: short(t.name, 28), type: "line", smooth: 0.3, showSymbol: false, data: months.map(m => by[m] || 0) };
+  });
+  ch.setOption(Object.assign(baseOpts(), {
+    grid: { left: 12, right: 24, top: 40, bottom: 12, containLabel: true },
+    legend: { top: 0, textStyle: { color: cssVar("--muted"), fontSize: 11 }, type: "scroll" },
+    tooltip: Object.assign(baseOpts().tooltip, { trigger: "axis" }),
+    xAxis: Object.assign({ type: "category", data: months, boundaryGap: false }, axisStyle()),
+    yAxis: Object.assign({ type: "value", minInterval: 1 }, axisStyle()),
+    series,
+  }), true);
+}
+
+function renderTree() {
+  const ch = chart("ch-tree"); if (!ch) return;
+  const ps = filtered("theme");
+  const cats = {};
+  for (const p of ps) { cats[p.cat] = cats[p.cat] || {}; cats[p.cat][p.t] = (cats[p.cat][p.t] || 0) + 1; }
+  const data = Object.entries(cats).map(([cat, ts]) => ({ name: cat.replace("_", " "),
+    children: Object.entries(ts).map(([tid, v]) => ({ name: themeById[tid] ? themeById[tid].name : tid, value: v, id: tid })) }));
+  ch.setOption(Object.assign(baseOpts(), {
+    tooltip: Object.assign(baseOpts().tooltip, { formatter: p => `${esc(p.name)}: <b>${p.value}</b>` }),
+    series: [{ type: "treemap", data, roam: false, nodeClick: false, breadcrumb: { show: false },
+      width: "100%", height: "100%", top: 0, left: 0,
+      levels: [{ itemStyle: { borderColor: cssVar("--bg"), borderWidth: 3, gapWidth: 3 } },
+        { colorSaturation: [0.35, 0.6], itemStyle: { gapWidth: 1, borderColorSaturation: 0.6 } }],
+      label: { fontSize: 11 }, upperLabel: { show: true, height: 18, color: "#fff" },
+      color: ["#5b5bd6", "#6e7bd9", "#7f9bd6", "#8a7fd6", "#a07bd0", "#6aa6c8", "#7fb5a8", "#b09a7a", "#9a9aa6"] }],
+  }), true);
+  ch.off("click"); ch.on("click", e => e.data && e.data.id && setFilter("theme", e.data.id));
+}
+
+function renderCompare() {
+  if (!D.compare) return;
+  const cmp = D.compare;
+  $("cmpTitle").textContent = "Side by side: " + cmp.products.map(p => p.name).join(" vs. ");
+  $("cmpVerdict").textContent = cmp.verdict || "";
+  const ch = chart("ch-compare");
+  if (ch) {
+    const cats = cmp.categories;
+    ch.setOption(Object.assign(baseOpts(), {
+      grid: { left: 12, right: 24, top: 40, bottom: 12, containLabel: true },
+      legend: { top: 0, textStyle: { color: cssVar("--muted") } },
+      tooltip: Object.assign(baseOpts().tooltip, { trigger: "axis", axisPointer: { type: "shadow" } }),
+      xAxis: Object.assign({ type: "category", data: cats.map(c => c.replace("_", " ")) }, axisStyle()),
+      yAxis: Object.assign({ type: "value", name: "% of complaints" }, axisStyle()),
+      series: cmp.products.map(p => ({ name: p.name, type: "bar", barMaxWidth: 22,
+        data: cats.map(c => p.mentions ? +(100 * (p.categories[c] || 0) / p.mentions).toFixed(1) : 0) })),
+    }), true);
+  }
+  const t = $("cmpTable");
+  t.replaceChildren(el("tr", {}, ...["Product", "Complaints", "Avg severity", "Switching", "Headline", "Worst categories"].map((h, i) => el("th", { class: i && i < 4 ? "n" : "", text: h }))),
+    ...cmp.products.map(p => el("tr", {}, el("td", { text: p.name }), el("td", { class: "n", text: fmt(p.mentions) }),
+      el("td", { class: "n", text: p.severity_avg.toFixed(1) }), el("td", { class: "n", text: fmt(p.switching) }),
+      el("td", { text: p.headline || "" }), el("td", { text: (p.worst_categories || []).join(", ") }))));
+}
+
+/* ---------- quotes ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function renderQuotes() {
+  const ps = filtered().sort((a, b) => b.sev - a.sev || a.id.localeCompare(b.id));
+  $("qcount").textContent = `${fmt(ps.length)} verified quotes match`;
+  const box = $("quotes");
+  if (!ps.length) { box.replaceChildren(el("div", { class: "empty", text: "No quotes match these filters." })); $("more").style.display = "none"; return; }
+  box.replaceChildren(...ps.slice(0, S.shown).map(p => {
+    const t = themeById[p.t];
+    const link = el("a", { href: p.link, target: "_blank", rel: "noopener noreferrer", text: "source ↗" });
+    return el("div", { class: "quote" },
+      el("blockquote", { text: "“" + p.quote + "”" }),
+      el("div", { class: "pain", text: p.pain }),
+      el("div", { class: "meta" },
+        el("span", { class: "sev s" + p.sev, text: "severity " + p.sev }),
+        el("span", { text: t ? t.name : "" }),
+        p.prods.length ? el("span", { text: p.prods.join(", ") }) : null,
+        el("span", { text: p.comm }), el("span", { text: p.ut }), el("span", { text: p.month }), link));
+  }));
+  $("more").style.display = ps.length > S.shown ? "" : "none";
+}
+
+/* ---------- opportunities + products ---------- */
+function renderOpps() {
+  const box = $("opps");
+  if (!D.opportunities.length) { box.replaceChildren(el("div", { class: "empty", text: "No opportunities identified." })); }
+  else box.replaceChildren(...D.opportunities.map((o, i) => el("div", { class: "card opp" },
+    el("h3", { text: (i + 1) + ". " + o.title }), el("div", { text: o.gap }),
+    o.who ? el("div", { class: "hint", text: "For: " + o.who }) : null,
+    el("div", { class: "ev", text: `Evidence: ${fmt(o.evidence_pains)} pains in ${fmt(o.evidence_threads)} threads · ` +
+      o.theme_ids.map(id => themeById[id] ? themeById[id].name : id).join(", ") }))));
+  const t = $("prodTable");
+  const head = el("tr", {}, ...["Product", "Complaints", "Avg severity", "Switching", "Top themes", "Summary"].map((h, i) => el("th", { class: i && i < 4 ? "n" : "", text: h })));
+  t.replaceChildren(head, ...D.product_stats.map(p => el("tr", {},
+    el("td", {}, el("a", { href: "#", text: p.name, onclick: e => { e.preventDefault(); setFilter("product", p.name); showTab("quotes"); } })),
+    el("td", { class: "n", text: fmt(p.mentions) }), el("td", { class: "n", text: p.severity_avg.toFixed(1) }),
+    el("td", { class: "n", text: fmt(p.switching_count) }), el("td", { text: p.top_themes.map(x => x[0]).join("; ") }),
+    el("td", { text: D.product_notes[p.name] || "" }))));
+}
+
+/* ---------- controls ---------- */
+function fillSelect(id, label, values) {
+  const s = $(id);
+  s.replaceChildren(el("option", { value: "", text: label }), ...values.map(([v, t]) => el("option", { value: v, text: t })));
+}
+function initControls() {
+  fillSelect("f-theme", "All themes", D.themes.map(t => [t.id, t.name]));
+  const count = key => { const c = {}; for (const p of D.pains) for (const v of [].concat(p[key])) c[v] = (c[v] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  fillSelect("f-product", "All products", count("prods").map(([v, n]) => [v, `${v} (${n})`]));
+  fillSelect("f-comm", "All communities", count("comm").map(([v, n]) => [v, `${v} (${n})`]));
+  fillSelect("f-ut", "All user types", count("ut").map(([v, n]) => [v, `${v} (${n})`]));
+  fillSelect("f-sev", "Any severity", [2, 3, 4, 5].map(n => [String(n), "Severity ≥ " + n]));
+  const bind = (id, key, num) => $(id).addEventListener("change", e => { S[key] = num ? (+e.target.value || 1) : e.target.value; S.shown = 60; renderAll(); });
+  bind("f-theme", "theme"); bind("f-product", "product"); bind("f-comm", "comm"); bind("f-ut", "ut"); bind("f-sev", "sev", true);
+  let timer = null;
+  $("q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); S.shown = 60; renderAll(); }, 150); });
+  $("more").addEventListener("click", () => { S.shown += 60; renderQuotes(); });
+  $("exportCsv").addEventListener("click", exportCsv);
+  $("themeToggle").addEventListener("click", () => {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    for (const k of Object.keys(charts)) { charts[k].dispose(); delete charts[k]; }
+    renderAll();
+  });
+}
+function syncControls() {
+  $("f-theme").value = S.theme; $("f-product").value = S.product; $("f-comm").value = S.comm;
+  $("f-ut").value = S.ut; $("f-sev").value = S.sev > 1 ? String(S.sev) : ""; $("q").value = S.q;
+}
+
+/* ---------- export ---------- */
+function csvCell(v) { const s = Array.isArray(v) ? v.join("; ") : String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportCsv() {
+  const cols = ["id", "theme", "pain", "quote", "cat", "prods", "sev", "ut", "comm", "month", "wtp", "sw", "link"];
+  const rows = filtered().map(p => cols.map(c => csvCell(c === "theme" ? (themeById[p.t] || {}).name : p[c])).join(","));
+  const blob = new Blob([cols.join(",") + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "painminer-" + D.meta.topic.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".csv" });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ---------- tabs ---------- */
+function showTab(name) {
+  for (const s of document.querySelectorAll(".tab")) s.classList.toggle("on", s.id === "tab-" + name);
+  for (const b of document.querySelectorAll("nav.tabs button")) { b.classList.toggle("on", b.dataset.tab === name); b.setAttribute("aria-selected", b.dataset.tab === name); }
+  try { history.replaceState(null, "", "#" + name); } catch (e) {}
+  renderAll();
+}
+function initTabs() {
+  const nav = $("tabs");
+  for (const s of document.querySelectorAll(".tab")) {
+    const opt = s.dataset.optional;
+    if (opt && !D[opt]) { s.remove(); continue; }
+    const name = s.id.slice(4);
+    nav.append(el("button", { type: "button", role: "tab", "data-tab": name, text: s.dataset.label, onclick: () => showTab(name) }));
+  }
+  const hash = location.hash.slice(1);
+  showTab(document.getElementById("tab-" + hash) ? hash : "overview");
+}
+
+/* ---------- boot ---------- */
+function renderAll() {
+  renderKpis(); renderChips();
+  renderBar(); renderBubble(); renderHeat(); renderTrend(); renderTree(); renderCompare();
+  renderQuotes(); renderOpps();
+  for (const c of Object.values(charts)) c.resize();
+}
+function boot() {
+  if (!window.echarts) document.body.classList.add("no-echarts");
+  renderHeader(); initControls(); initTabs();
+  window.addEventListener("resize", () => { for (const c of Object.values(charts)) c.resize(); });
+}
+window.addEventListener("load", boot);
+</script>
+</body>
+</html>
