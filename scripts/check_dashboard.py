@@ -34,7 +34,7 @@ def check(path: Path, shots: Path | None, prefix: str, tabs: list[str]) -> list[
                     btn = page.locator(f'nav.tabs button[data-tab="{tab}"]')
                     if btn.count():
                         btn.first.click()
-                        page.wait_for_timeout(500)
+                        page.wait_for_timeout(1500)
                         overflow = page.evaluate(
                             "document.documentElement.scrollWidth - window.innerWidth"
                         )
@@ -58,7 +58,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--shots", type=Path)
-    ap.add_argument("--tabs", default="overview,quotes,opps")
+    ap.add_argument(
+        "--tabs", default="overview,quotes,opps,compete,improve,language,personas,trends"
+    )
     args = ap.parse_args()
     bad = []
     for f in args.files:

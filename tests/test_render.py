@@ -68,3 +68,40 @@ def test_report_renders_without_synthesis(finished_run: RunData, tmp_path: Path)
     rd.synthesis = None
     path = render_report(rd, tmp_path / "r.md")
     assert "## 3. Themes at a glance" in path.read_text()
+
+
+def test_dashboard_personal_panels_follow_goal(finished_run, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import asyncio
+    import json as _json
+    import shutil
+
+    from painminer.llm_offline import OfflineLLM
+    from painminer.models import RunContext
+    from painminer.pipeline.personalize import personalize
+    from painminer.render.dashboard import dashboard_data, render_dashboard
+    from painminer.run_io import load_run
+
+    for goal in ("idea", "improve", "compete", "marketing"):
+        dst = tmp_path / goal
+        shutil.copytree(finished_run.path, dst)
+        rd = load_run(dst)
+        ctx = RunContext(goal=goal, competitors=["ClickUp"], product_summary="client portal")
+        out = asyncio.run(
+            personalize("t", ctx, rd.themes, rd.pains, rd.mentions, OfflineLLM(), "m")
+        )
+        rd.extra["opportunities"] = out.pop("opportunities")
+        rd.extra["language_bank"] = out.pop("language_bank")
+        rd.extra["personalize"] = _json.loads(_json.dumps(out))
+        d = dashboard_data(rd)
+        assert d["pz"]["goal"] == goal
+        assert (d["compete"] is not None) == (goal == "compete")
+        assert (d["improve"] is not None) == (goal == "improve")
+        assert (d["marketing"] is not None) == (goal == "marketing")
+        assert d["opp_rows"] and d["personas_full"]
+        # The synthesis cards keep their own key and shape.
+        assert all("theme_ids" in o for o in d["opportunities"])
+        html = render_dashboard(rd).read_text()
+        assert (
+            'id="tab-language"' in html
+            and "</script>" not in html.split('id="pm-data">')[1].split("</script>")[0]
+        )

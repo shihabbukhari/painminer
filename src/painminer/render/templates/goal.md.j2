@@ -8,6 +8,10 @@
 {% if af.types %}*Audience filter: pains from {{ af.types | join(", ") }} authors ({{ af.pains }} of {{ af.total }}) count {{ af.weight }}× in the rankings below. Everyone's pains are still shown.*
 {% else %}*No audience given: every author counts the same.*
 {% endif %}
+{% if pz.fallback %}
+> **Template wording.** The model call for this section did not return (budget, refusal or error), so the suggestions below are generic templates. Every count and quote is still real data.
+
+{% endif %}
 {% for a in ctx.assumptions %}
 > Assumed: {{ a | md }}
 {% endfor %}

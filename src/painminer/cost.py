@@ -141,6 +141,7 @@ CLUSTER_INPUT_PER_PAIN = 35
 CLUSTER_OUTPUT_TOKENS = 5_000
 SYNTH_INPUT_TOKENS = 25_000
 SYNTH_OUTPUT_TOKENS = 7_000
+PERSONALIZE_TOKENS = (6_000, 3_000)  # theme summaries in, goal judgments out
 DISCOVER_TOKENS = (1_500, 1_500)
 SEARCH_PAGE_SIZE = 100
 
@@ -204,6 +205,7 @@ def estimate_run(
         "extract": e_in,
         "cluster": c_in,
         "synthesize": SYNTH_INPUT_TOKENS,
+        "personalize": PERSONALIZE_TOKENS[0],
     }
     tout = {
         "discover": DISCOVER_TOKENS[1],
@@ -211,10 +213,11 @@ def estimate_run(
         "extract": e_out,
         "cluster": c_out,
         "synthesize": SYNTH_OUTPUT_TOKENS,
+        "personalize": PERSONALIZE_TOKENS[1],
     }
     costs: dict[str, float] = {}
     for stage in tin:
-        model = models.get(stage, "claude-sonnet-5-5")
+        model = models.get(stage) or models.get("synthesize", "claude-sonnet-5-5")
         bulk = batch and stage in {"filter", "extract"}
         costs[stage] = cost_of(model, tin[stage], tout[stage], batch=bulk)
 

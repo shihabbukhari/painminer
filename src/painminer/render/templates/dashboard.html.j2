@@ -86,6 +86,35 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 body.no-echarts .chart { display: none; }
 body.no-echarts .nochart { display: block; color: var(--muted); font-size: 13px; }
 footer { color: var(--muted); font-size: 12.5px; margin-top: 32px; }
+.ctx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ctx span { border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
+  padding: 2px 10px; font-size: 13px; }
+.ctx b { font-weight: 600; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+  font-weight: 600; white-space: nowrap; }
+.b-unsolved, .b-gap { background: rgba(214, 91, 91, .16); color: #b23b3b; }
+.b-partly { background: rgba(214, 163, 91, .2); color: #8a5a12; }
+.b-solved { background: rgba(63, 163, 122, .18); color: #1f7a55; }
+[data-theme="dark"] .b-unsolved, [data-theme="dark"] .b-gap { color: #f08a8a; }
+[data-theme="dark"] .b-partly { color: #f0c27a; }
+[data-theme="dark"] .b-solved { color: #6fd3a5; }
+.goalgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.gitem { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.gitem h3 { font-size: 14.5px; margin: 0 0 6px; line-height: 1.35; }
+.q { font-size: 13px; color: var(--muted); margin-top: 8px; font-style: italic; }
+.row { font-size: 13px; margin-top: 4px; }
+ol.plan { margin: 8px 0 0; padding-left: 20px; }
+ol.plan li { margin: 6px 0; }
+ol.plan .proof { color: var(--muted); font-size: 13px; }
+.mini { width: 100%; height: 150px; }
+.phrase { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-top: 1px solid var(--line); padding: 6px 0; font-size: 14px; }
+.phrase:first-of-type { border-top: none; }
+.phrase .n { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+button.small { padding: 2px 8px; font-size: 12px; border-radius: 6px; }
+.cols { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.st-new, .st-rising { color: var(--warn); font-weight: 600; }
+.st-fading, .st-gone { color: var(--good); }
 @media (max-width: 900px) {
   .c6, .c4, .c8 { grid-column: span 12; }
   .wrap { padding: 18px 14px 48px; }
@@ -100,10 +129,12 @@ footer { color: var(--muted); font-size: 12.5px; margin-top: 32px; }
     <div>
       <h1 id="title"></h1>
       <div class="sub" id="summary"></div>
+      <div class="ctx" id="ctx" aria-label="Run context"></div>
     </div>
     <div class="actions">
       <button id="themeToggle" type="button" aria-label="Toggle dark mode">◐ Theme</button>
-      <button id="exportCsv" type="button" class="primary">Export CSV</button>
+      <button id="exportJson" type="button" title="Export the quotes that match the current filters">Export JSON</button>
+      <button id="exportCsv" type="button" class="primary" title="Export the quotes that match the current filters">Export CSV</button>
     </div>
   </header>
   <div id="banners"></div>
@@ -115,23 +146,25 @@ footer { color: var(--muted); font-size: 12.5px; margin-top: 32px; }
 
   <section class="tab" id="tab-overview" data-label="Overview">
     <div class="grid">
+      <div class="card c12" id="goalCard">
+        <div class="card-head"><h2 id="goalTitle">For your goal</h2><span class="hint" id="goalHint"></span></div>
+        <div id="goalBody"></div>
+        <h2 style="margin-top:16px">Action plan</h2>
+        <ol class="plan" id="plan"></ol>
+      </div>
       <div class="card c6">
         <div class="card-head"><h2>Themes by mentions</h2><span class="hint">click a bar to filter</span></div>
         <div class="chart tall" id="ch-bar"></div><div class="nochart">Charts need one online load (cdn.jsdelivr.net).</div>
       </div>
       <div class="card c6">
-        <div class="card-head"><h2>Frequency vs. severity</h2><span class="hint">x = mentions · y = avg severity · size = threads</span></div>
-        <div class="chart tall" id="ch-bubble"></div><div class="nochart">Charts need one online load.</div>
+        <div class="card-head"><h2>Opportunity map</h2><span class="hint">size = threads · color = solved today (estimate)</span></div>
+        <div class="chart tall" id="ch-opp"></div><div class="nochart">Charts need one online load.</div>
       </div>
       <div class="card c12">
         <div class="card-head"><h2>Which product fails at what</h2><span class="hint">complaints per product × theme</span></div>
         <div class="chart tall" id="ch-heat"></div><div class="nochart">Charts need one online load.</div>
       </div>
-      <div class="card c8">
-        <div class="card-head"><h2>Theme mentions over time</h2><span class="hint">by month</span></div>
-        <div class="chart" id="ch-trend"></div><div class="nochart">Charts need one online load.</div>
-      </div>
-      <div class="card c4">
+      <div class="card c12">
         <div class="card-head"><h2>Categories → themes</h2></div>
         <div class="chart" id="ch-tree"></div><div class="nochart">Charts need one online load.</div>
       </div>
@@ -145,7 +178,7 @@ footer { color: var(--muted); font-size: 12.5px; margin-top: 32px; }
         <select id="f-theme" aria-label="Theme"></select>
         <select id="f-product" aria-label="Product"></select>
         <select id="f-comm" aria-label="Community"></select>
-        <select id="f-ut" aria-label="User type"></select>
+        <select id="f-ut" aria-label="Persona"></select>
         <select id="f-sev" aria-label="Minimum severity"></select>
       </div>
       <div class="hint" id="qcount"></div>
@@ -160,6 +193,52 @@ footer { color: var(--muted); font-size: 12.5px; margin-top: 32px; }
     <div class="card" style="margin-top:16px">
       <h2>Product leaderboard</h2>
       <div class="table-wrap"><table id="prodTable"></table></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-compete" data-label="Compete" data-optional="compete">
+    <div class="grid">
+      <div class="card c6">
+        <div class="card-head"><h2>Share of all complaints</h2><span class="hint">per competitor</span></div>
+        <div class="chart" id="ch-share"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c6">
+        <div class="card-head"><h2>Why people switch, and to what</h2><span class="hint">product → reason in the same post → destination</span></div>
+        <div class="chart" id="ch-sankey"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c12"><h2>Weak spots</h2><div class="table-wrap"><table id="weakTable"></table></div></div>
+      <div class="card c12"><h2>Complaints to use in your positioning</h2><p class="hint">Angles are interpretation; the mentions and quotes under them are data.</p><div id="positioning"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-improve" data-label="Improve" data-optional="improve">
+    <div class="grid">
+      <div class="card c12">
+        <div class="card-head"><h2>What to fix or add</h2><span class="hint">bar = mentions · color = already solved / partly / gap (model judgment against your product description)</span></div>
+        <div class="chart tall" id="ch-gap"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c12"><div class="table-wrap"><table id="gapTable"></table></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-language" data-label="Language bank">
+    <div id="mkt"></div>
+    <p class="hint">Phrases customers repeat, copied exactly from verified quotes. The count is how many different quotes use the phrase.</p>
+    <div class="cols" id="bank"></div>
+  </section>
+
+  <section class="tab" id="tab-personas" data-label="Personas">
+    <p class="hint">Groups by the author type the model inferred. Names and goals are interpretation; counts, charts and quotes are data.</p>
+    <div class="cols" id="personas"></div>
+  </section>
+
+  <section class="tab" id="tab-trends" data-label="Trends">
+    <div class="grid">
+      <div class="card c12">
+        <div class="card-head"><h2>Theme mentions over time</h2><span class="hint">by month</span></div>
+        <div class="chart" id="ch-trend"></div><div class="nochart">Charts need one online load.</div>
+      </div>
+      <div class="card c12"><h2>What changed since the last run</h2><div id="changes"></div></div>
     </div>
   </section>
 
@@ -244,6 +323,15 @@ function renderHeader() {
   if (D.meta.synthetic) b.append(el("div", { class: "banner", text:
     "Example data: generated from synthetic fixture posts that ship with Pain Miner, not real threads. Product names are illustrative." }));
   if (D.meta.partial) b.append(el("div", { class: "banner warn", text: "Partial report. " + D.meta.partial_reason }));
+  if (D.pz && D.pz.fallback) b.append(el("div", { class: "banner warn", text: "The model call for the goal panel did not return, so its suggestions are generic templates. Every count and quote is still real data." }));
+  const ctx = (D.pz && D.pz.context) || {};
+  const chips = [];
+  const chip = (k, v) => v && chips.push(el("span", {}, k + ": ", el("b", { text: v })));
+  chip("Goal", ctx.goal); chip("Audience", ctx.audience); chip("Product", ctx.product_name);
+  chip((ctx.competitors || []).length > 1 ? "Competitors" : "Competitor", (ctx.competitors || []).join(", "));
+  const af = (D.pz && D.pz.audience_filter) || {};
+  if ((af.types || []).length) chips.push(el("span", { title: "Pains from these authors count more in rankings" }, "Weighted ×" + af.weight + ": ", el("b", { text: af.types.join(", ") + " (" + fmt(af.pains) + " pains)" })));
+  $("ctx").replaceChildren(...chips);
   $("footer").textContent = `Pain Miner ${D.meta.version} · generated ${D.meta.generated} · every quote verified verbatim against its source · model cost $${D.kpis.cost.toFixed(2)}`;
 }
 
@@ -270,7 +358,7 @@ function renderChips() {
   if (S.theme) add("theme", "Theme", themeById[S.theme] ? themeById[S.theme].name : S.theme);
   if (S.product) add("product", "Product", S.product);
   if (S.comm) add("comm", "Community", S.comm);
-  if (S.ut) add("ut", "User type", S.ut);
+  if (S.ut) add("ut", "Persona", personaName(S.ut));
   if (S.sev > 1) add("sev", "Severity ≥", String(S.sev));
   if (S.q) add("q", "Search", S.q);
   if (chips.length > 1) chips.push(el("span", { class: "chip", role: "button", tabindex: "0", onclick: () => {
@@ -324,34 +412,44 @@ function renderBar() {
   ch.off("click"); ch.on("click", e => setFilter("theme", e.data.id));
 }
 
-function renderBubble() {
-  const ch = chart("ch-bubble"); if (!ch) return;
+const SOLVE_COLORS = { unsolved: "#d65b5b", partly: "#d6a35b", solved: "#3fa37a" };
+const SOLVE_LABEL = { unsolved: "Unsolved", partly: "Partly solved", solved: "Solved" };
+const oppById = Object.fromEntries((D.opp_rows || []).map(o => [o.theme_id, o]));
+
+function renderOppMap() {
+  const ch = chart("ch-opp"); if (!ch) return;
   const c = themeCounts(filtered("theme"));
   const pts = D.themes.filter(t => c[t.id]).map(t => {
-    const x = c[t.id]; return { id: t.id, name: t.name, value: [x.n, +(x.sev / x.n).toFixed(2), x.threads.size], quote: t.quote };
+    const x = c[t.id], o = oppById[t.id] || {};
+    return { id: t.id, name: t.name, summary: t.summary, level: o.solve_level || "unsolved",
+      praise: o.praise || 0, quote: t.quote, value: [x.n, +(x.sev / x.n).toFixed(2), x.threads.size] };
   });
   const xs = pts.map(p => p.value[0]).sort((a, b) => a - b), ys = pts.map(p => p.value[1]).sort((a, b) => a - b);
   const med = a => a.length ? a[Math.floor(a.length / 2)] : 0;
   const mx = med(xs), my = med(ys), maxT = Math.max(1, ...pts.map(p => p.value[2]));
   const labelled = new Set([...pts].sort((a, b) => b.value[0] * b.value[1] - a.value[0] * a.value[1]).slice(0, 6).map(p => p.id));
-  const accent = cssVar("--accent");
+  const levels = ["unsolved", "partly", "solved"];
+  const series = levels.map((lv, i) => ({
+    name: SOLVE_LABEL[lv], type: "scatter", data: pts.filter(p => p.level === lv),
+    symbolSize: d => 12 + 38 * Math.sqrt(d[2] / maxT),
+    itemStyle: { color: SOLVE_COLORS[lv], opacity: .78, borderColor: cssVar("--panel"), borderWidth: 1 },
+    emphasis: { focus: "self" },
+    label: { show: true, formatter: p => labelled.has(p.data.id) ? short(p.data.name, 22) : "", position: "top", color: cssVar("--muted"), fontSize: 11 },
+    labelLayout: { hideOverlap: true },
+    markArea: i ? undefined : { silent: true, itemStyle: { color: cssVar("--accent-soft") },
+      label: { color: cssVar("--muted"), position: "insideTopRight", fontSize: 11 },
+      data: [[{ name: "underserved: frequent, severe", xAxis: mx, yAxis: my }, { xAxis: "max", yAxis: 5 }]] },
+  }));
   ch.setOption(Object.assign(baseOpts(), {
-    grid: { left: 12, right: 24, top: 24, bottom: 28, containLabel: true },
-    tooltip: Object.assign(baseOpts().tooltip, { formatter: p => p.data.name ?
-      `<b>${esc(p.data.name)}</b><br>${p.data.value[0]} mentions · severity ${p.data.value[1]} · ${p.data.value[2]} threads` : "" }),
+    grid: { left: 12, right: 24, top: 36, bottom: 28, containLabel: true },
+    legend: { top: 0, textStyle: { color: cssVar("--muted"), fontSize: 11 } },
+    tooltip: Object.assign(baseOpts().tooltip, { extraCssText: "max-width:320px;white-space:normal", formatter: p => p.data && p.data.name ?
+      `<b>${esc(p.data.name)}</b><br>${p.data.value[0]} mentions · severity ${p.data.value[1]} · ${p.data.value[2]} threads<br>` +
+      `${esc(SOLVE_LABEL[p.data.level])} (estimate: ${p.data.praise} praise)<br><span style="opacity:.8">${esc(short(p.data.summary || "", 160))}</span>` +
+      (p.data.quote ? `<br><i>“${esc(short(p.data.quote, 160))}”</i>` : "") : "" }),
     xAxis: Object.assign({ type: "value", name: "mentions", nameLocation: "middle", nameGap: 26 }, axisStyle()),
     yAxis: Object.assign({ type: "value", min: 1, max: 5 }, axisStyle()),
-    series: [{
-      type: "scatter", data: pts,
-      symbolSize: d => 12 + 38 * Math.sqrt(d[2] / maxT),
-      itemStyle: { color: accent, opacity: .7, borderColor: cssVar("--panel"), borderWidth: 1 },
-      emphasis: { focus: "self" },
-      label: { show: true, formatter: p => labelled.has(p.data.id) ? short(p.data.name, 22) : "", position: "top", color: cssVar("--muted"), fontSize: 11 },
-      labelLayout: { hideOverlap: true },
-      markArea: { silent: true, itemStyle: { color: cssVar("--accent-soft") },
-        label: { color: cssVar("--muted"), position: "insideTopRight", fontSize: 11 },
-        data: [[{ name: "biggest opportunities", xAxis: mx, yAxis: my }, { xAxis: "max", yAxis: 5 }]] },
-    }],
+    series,
   }), true);
   ch.off("click"); ch.on("click", e => e.data && e.data.id && setFilter("theme", e.data.id));
 }
@@ -444,6 +542,216 @@ function renderCompare() {
       el("td", { text: p.headline || "" }), el("td", { text: (p.worst_categories || []).join(", ") }))));
 }
 
+/* ---------- personalization ---------- */
+const personaByUt = Object.fromEntries((D.personas_full || []).map(p => [p.user_type, p]));
+const personaName = ut => personaByUt[ut] ? personaByUt[ut].name + " (" + ut + ")" : ut;
+const badge = (level, label) => el("span", { class: "badge b-" + level, text: label || SOLVE_LABEL[level] || level });
+const quoteLine = q => q && q.quote ? el("div", { class: "q" }, "“" + q.quote + "” ",
+  el("a", { href: q.permalink || q.link, target: "_blank", rel: "noopener noreferrer", text: "source ↗" })) : null;
+
+function renderGoal() {
+  const card = $("goalCard");
+  if (!D.pz) { card.style.display = "none"; return; }
+  const sec = D.pz.section || {}, g = D.pz.goal;
+  $("goalTitle").textContent = "For your goal: " + (D.pz.title || g);
+  const body = $("goalBody");
+  let items = [];
+  if (g === "idea") {
+    $("goalHint").textContent = "top 5 by mentions × severity, audience-weighted, lowered where tools already get praise";
+    items = (sec.opportunities || []).map((o, i) => el("div", { class: "gitem" },
+      el("h3", { text: (i + 1) + ". " + o.name }),
+      el("div", { class: "row" }, badge(o.solve_level), " ", fmt(o.frequency) + " mentions · " + fmt(o.threads) + " threads · severity " + o.severity.toFixed(1)),
+      el("div", { class: "row", text: "For: " + (o.who || []).join(", ") + " · WTP " + o.wtp + " · switching " + o.switching }),
+      o.build_first ? el("div", { class: "row", text: "Build first (interpretation): " + o.build_first }) : null,
+      quoteLine(o.top_quote)));
+  } else if (g === "improve") {
+    $("goalHint").textContent = "gaps first; see the Improve tab for the full list";
+    items = (sec.requests || []).slice(0, 6).map(r => el("div", { class: "gitem" },
+      el("h3", { text: r.name }), el("div", { class: "row" }, badge(r.fit, r.fit_label), " ", fmt(r.frequency) + " mentions"),
+      r.fit_note ? el("div", { class: "row", text: r.fit_note }) : null, quoteLine(r.top_quote)));
+  } else if (g === "compete") {
+    $("goalHint").textContent = "see the Compete tab for shares and switching flows";
+    items = (sec.competitors || []).map(c => el("div", { class: "gitem" },
+      el("h3", { text: c.name }),
+      el("div", { class: "row", text: fmt(c.complaints) + " complaints (" + (c.complaint_share * 100).toFixed(0) + "% of all) · " + c.praise + " praise" }),
+      el("div", { class: "row", text: "Weakest on: " + c.weak_spots.slice(0, 3).map(w => w.name + " (" + w.count + ")").join("; ") }),
+      el("div", { class: "row", text: "Loses people to: " + (c.lost_to.length ? c.lost_to.slice(0, 3).map(x => x[0] + " (" + x[1] + ")").join(", ") : "none found") }),
+      c.quotes[0] ? quoteLine(c.quotes[0]) : null));
+    if (!items.length) items = [el("div", { class: "empty", text: "No competitors were named. Re-run with --competitors \"A,B\"." })];
+  } else if (g === "marketing") {
+    $("goalHint").textContent = "phrases repeated across verified quotes; more in the Language bank tab";
+    items = (sec.headlines || []).slice(0, 8).map(h => el("div", { class: "gitem" },
+      el("h3", { text: "“" + h.phrase + "”" }), el("div", { class: "row", text: h.count + " quotes · " + h.theme }),
+      el("button", { class: "small", type: "button", onclick: e => copyText(h.phrase, e.target) }, "Copy")));
+  }
+  body.replaceChildren(el("div", { class: "goalgrid" }, ...items));
+  $("plan").replaceChildren(...(D.pz.action_plan || []).map(s => el("li", {}, el("b", { text: s.step }), " ",
+    el("span", { class: "proof", text: "Proof: " + fmt(s.proof.mentions) + " mentions in " + fmt(s.proof.threads) + " threads." }),
+    s.proof.quote ? quoteLine(s.proof.quote) : null)));
+}
+
+function renderCompete() {
+  if (!D.compete) return;
+  const comps = D.compete.competitors || [];
+  const share = chart("ch-share");
+  if (share) {
+    share.setOption(Object.assign(baseOpts(), {
+      tooltip: Object.assign(baseOpts().tooltip, { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => {
+        const c = comps[ps[0].dataIndex]; return `<b>${esc(c.name)}</b><br>${fmt(c.complaints)} complaints · ${(c.complaint_share * 100).toFixed(1)}% of all<br>avg severity ${c.severity.toFixed(1)} · ${c.praise} praise`; } }),
+      xAxis: Object.assign({ type: "category", data: comps.map(c => c.name) }, axisStyle()),
+      yAxis: Object.assign({ type: "value", axisLabel: { formatter: "{value}%", color: cssVar("--muted") } }, { splitLine: { lineStyle: { color: cssVar("--line") } } }),
+      series: [{ type: "bar", barMaxWidth: 40, data: comps.map(c => +(c.complaint_share * 100).toFixed(1)),
+        itemStyle: { color: cssVar("--accent"), borderRadius: [4, 4, 0, 0] }, label: { show: true, position: "top", formatter: "{c}%", color: cssVar("--muted") } }],
+    }), true);
+  }
+  const sk = chart("ch-sankey");
+  if (sk) {
+    const names = new Set(comps.map(c => c.name.toLowerCase()));
+    let flows = D.compete.switching || [];
+    if (names.size && flows.some(f => names.has(f.from.toLowerCase()))) flows = flows.filter(f => names.has(f.from.toLowerCase()));
+    flows = flows.slice(0, 24);
+    if (!flows.length) { sk.clear(); sk.setOption({ title: { text: "No switching mentions found", left: "center", top: "middle", textStyle: { color: cssVar("--muted"), fontSize: 13, fontWeight: 400 } } }, true); }
+    else {
+      const links = {}, nodes = new Set();
+      const add = (a, b, v) => { const k = a + "\u0000" + b; links[k] = (links[k] || 0) + v; nodes.add(a); nodes.add(b); };
+      for (const f of flows) { const a = f.from + " ▸", r = f.reason, b = "▸ " + f.to; add(a, r, f.count); add(r, b, f.count); }
+      sk.setOption(Object.assign(baseOpts(), {
+        tooltip: Object.assign(baseOpts().tooltip, { formatter: p => p.dataType === "edge" ? `${esc(p.data.source)} → ${esc(p.data.target)}: <b>${p.data.value}</b>` : `${esc(p.name)}` }),
+        series: [{ type: "sankey", left: 8, right: 90, top: 8, bottom: 8, nodeGap: 8, emphasis: { focus: "adjacency" },
+          data: [...nodes].map(n => ({ name: n })),
+          links: Object.entries(links).map(([k, v]) => { const [source, target] = k.split("\u0000"); return { source, target, value: v }; }),
+          label: { color: cssVar("--text"), fontSize: 11, formatter: p => short(p.name, 26) },
+          lineStyle: { color: "gradient", opacity: .35 },
+          itemStyle: { borderWidth: 0 },
+          color: ["#5b5bd6", "#7f9bd6", "#a07bd0", "#6aa6c8", "#7fb5a8", "#d6a35b", "#d65b5b", "#9a9aa6"] }],
+      }), true);
+    }
+  }
+  const t = $("weakTable");
+  if (!comps.length) { t.replaceChildren(el("tr", {}, el("td", { class: "empty", text: "No competitors were named. Re-run with --competitors \"A,B\"." }))); }
+  else t.replaceChildren(el("tr", {}, ...["Competitor", "Complaints", "Share", "Severity", "Praise", "Weakest on", "Loses people to"].map((h, i) => el("th", { class: i && i < 5 ? "n" : "", text: h }))),
+    ...comps.map(c => el("tr", {}, el("td", {}, el("a", { href: "#", text: c.name, onclick: e => { e.preventDefault(); setFilter("product", c.name); showTab("quotes"); } })),
+      el("td", { class: "n", text: fmt(c.complaints) }), el("td", { class: "n", text: (c.complaint_share * 100).toFixed(0) + "%" }),
+      el("td", { class: "n", text: c.severity.toFixed(1) }), el("td", { class: "n", text: fmt(c.praise) }),
+      el("td", { text: c.weak_spots.map(w => w.name + " (" + w.count + ")").join("; ") }),
+      el("td", { text: c.lost_to.map(x => x[0] + " (" + x[1] + ")").join(", ") || "none found" }))));
+  const pos = D.compete.positioning || [];
+  $("positioning").replaceChildren(...(pos.length ? pos.map(p => el("div", { class: "quote" },
+    el("div", {}, el("b", { text: p.angle })), el("div", { class: "meta", text: fmt(p.mentions) + " mentions · " + p.themes.join(", ") }), quoteLine(p.quote)))
+    : [el("div", { class: "empty", text: "No positioning angles." })]));
+}
+
+function renderImprove() {
+  if (!D.improve) return;
+  const rows = D.improve;
+  const ch = chart("ch-gap");
+  if (ch) {
+    const r = [...rows].reverse();
+    const col = { gap: SOLVE_COLORS.unsolved, partly: SOLVE_COLORS.partly, solved: SOLVE_COLORS.solved };
+    ch.setOption(Object.assign(baseOpts(), {
+      tooltip: Object.assign(baseOpts().tooltip, { extraCssText: "max-width:320px;white-space:normal", formatter: p => { const x = r[p.dataIndex]; return `<b>${esc(x.name)}</b><br>${esc(x.fit_label)} · ${x.frequency} mentions<br>${esc(x.fit_note || "")}`; } }),
+      xAxis: Object.assign({ type: "value" }, axisStyle()),
+      yAxis: Object.assign({ type: "category", data: r.map(x => short(x.name, 34)) }, axisStyle(), { splitLine: { show: false } }),
+      series: [{ type: "bar", barMaxWidth: 18, data: r.map(x => ({ value: x.frequency, itemStyle: { color: col[x.fit], borderRadius: [0, 4, 4, 0] } })) }],
+    }), true);
+    ch.off("click"); ch.on("click", e => { setFilter("theme", r[e.dataIndex].theme_id); showTab("quotes"); });
+  }
+  $("gapTable").replaceChildren(el("tr", {}, ...["#", "Request or complaint", "Mentions", "Severity", "Your product", "Note"].map((h, i) => el("th", { class: [0, 2, 3].includes(i) ? "n" : "", text: h }))),
+    ...rows.map((x, i) => el("tr", {}, el("td", { class: "n", text: i + 1 }), el("td", { text: x.name }), el("td", { class: "n", text: fmt(x.frequency) }),
+      el("td", { class: "n", text: x.severity.toFixed(1) }), el("td", {}, badge(x.fit, x.fit_label)), el("td", { text: x.fit_note || "" }))));
+}
+
+function renderBank() {
+  const m = D.marketing;
+  const mk = $("mkt");
+  if (m) {
+    const list = (title, arr, f) => arr.length ? el("div", { class: "card", style: "margin-bottom:12px" }, el("h2", { text: title }), ...arr.map(f)) : null;
+    mk.replaceChildren(el("div", { class: "cols", style: "margin-bottom:16px" },
+      list("Hooks", m.hooks, h => el("div", { class: "phrase" }, el("span", { text: h.text }), el("button", { class: "small", type: "button", onclick: e => copyText(h.text, e.target) }, "Copy"))),
+      list("Objections to answer", m.objections, o => el("div", { class: "phrase" }, el("span", { text: o.text }), el("span", { class: "n", text: fmt(o.mentions) + " mentions" })))),
+      list("20 post and ad ideas", m.post_ideas, (p, i) => el("div", { class: "phrase" }, el("span", { text: (i + 1) + ". [" + p.format + "] " + p.text }), el("button", { class: "small", type: "button", onclick: e => copyText(p.text, e.target) }, "Copy"))));
+  } else mk.replaceChildren();
+  const box = $("bank");
+  const cards = (D.bank || []).filter(b => b.phrases.length).map(b => el("div", { class: "card" },
+    el("div", { class: "card-head" }, el("h2", { text: b.theme }),
+      el("button", { class: "small", type: "button", onclick: e => copyText(b.phrases.map(p => p.phrase).join("\n"), e.target) }, "Copy all")),
+    ...b.phrases.map(p => el("div", { class: "phrase" }, el("span", { text: "“" + p.phrase + "”" }),
+      el("span", { class: "n" }, p.count + "× ", el("button", { class: "small", type: "button", "aria-label": "Copy phrase", onclick: e => copyText(p.phrase, e.target) }, "Copy"))))));
+  box.replaceChildren(...(cards.length ? cards : [el("div", { class: "empty", text: "No phrase repeats in at least two quotes yet. Larger runs fill this in." })]));
+}
+
+function renderPersonas() {
+  const box = $("personas");
+  const ps = D.personas_full || [];
+  if (!box.dataset.built) {
+    box.dataset.built = "1";
+    box.replaceChildren(...(ps.length ? ps.map((p, i) => el("div", { class: "card" },
+      el("div", { class: "card-head" }, el("h2", { text: p.name }), p.in_audience ? el("span", { class: "badge b-solved", text: "your audience" }) : null),
+      el("div", { class: "hint", text: p.user_type + " · " + fmt(p.count) + " verified pains (" + (p.share * 100).toFixed(0) + "%) · WTP " + p.wtp + " · switching " + p.switching }),
+      p.description ? el("p", { text: p.description }) : null,
+      p.goals.length ? el("ul", {}, ...p.goals.map(g => el("li", { text: g }))) : null,
+      el("div", { class: "mini", id: "ch-persona-" + i }),
+      el("div", { class: "row", text: "Top themes: " + p.top_themes.map(t => t.name + " (" + t.count + ")").join("; ") }),
+      ...p.quotes.slice(0, 2).map(q => el("div", { class: "q" }, "“" + q.quote + "” ", el("a", { href: q.link, target: "_blank", rel: "noopener noreferrer", text: "source ↗" }))),
+      el("div", { style: "margin-top:8px" }, el("button", { class: "small", type: "button", onclick: () => { S.ut = p.user_type; S.shown = 60; syncControls(); showTab("quotes"); } }, "See their quotes"))))
+      : [el("div", { class: "empty", text: "Not enough authors with a known type to form personas." })]));
+  }
+  ps.forEach((p, i) => {
+    const ch = chart("ch-persona-" + i); if (!ch) return;
+    const cats = Object.entries(p.categories).slice(0, 6);
+    ch.setOption(Object.assign(baseOpts(), {
+      grid: { left: 4, right: 16, top: 4, bottom: 4, containLabel: true },
+      tooltip: Object.assign(baseOpts().tooltip, { trigger: "axis", axisPointer: { type: "shadow" } }),
+      xAxis: { type: "value", show: false },
+      yAxis: Object.assign({ type: "category", data: cats.map(c => c[0].replace("_", " ")).reverse() }, axisStyle(), { splitLine: { show: false } }),
+      series: [{ type: "bar", barMaxWidth: 12, data: cats.map(c => c[1]).reverse(), itemStyle: { color: cssVar("--accent"), borderRadius: [0, 3, 3, 0] } }],
+    }), true);
+  });
+}
+
+function renderChanges() {
+  const box = $("changes");
+  const d = D.changes;
+  if (!d || !d.themes) { box.replaceChildren(el("div", { class: "empty", text: "Only one run so far. Run painminer watch \"" + D.meta.topic + "\" --every 7d to compare runs over time." })); return; }
+  const t = el("table", {}, el("tr", {}, ...["Theme", "Status", "Share now", "Share before", "Mentions now", "Before"].map((h, i) => el("th", { class: i > 1 ? "n" : "", text: h }))),
+    ...d.themes.map(r => el("tr", {}, el("td", { text: r.theme }), el("td", { class: "st-" + r.status, text: r.status }),
+      el("td", { class: "n", text: (r.share * 100).toFixed(1) + "%" }), el("td", { class: "n", text: (r.prev_share * 100).toFixed(1) + "%" }),
+      el("td", { class: "n", text: fmt(r.count) }), el("td", { class: "n", text: fmt(r.prev_count) }))));
+  box.replaceChildren(el("p", { class: "hint", text: "Compared with " + d.previous_run + ". Shares are each theme's part of all verified pains in that run." }), el("div", { class: "table-wrap" }, t));
+}
+
+/* ---------- copy helpers ---------- */
+function flash(btn, text) { if (!btn) return; const old = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1200); }
+function copyText(text, btn) {
+  const fallback = () => {
+    const ta = el("textarea", { style: "position:fixed;opacity:0" }); ta.value = text; document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove(); flash(btn, ok ? "Copied" : "Copy failed");
+  };
+  try {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => flash(btn, "Copied"), fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+}
+function download(url, name) { const a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove(); }
+function copyChart(id, btn) {
+  const ch = charts[id]; if (!ch) return;
+  const url = ch.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: cssVar("--panel") });
+  const name = "painminer-" + id.replace("ch-", "") + ".png";
+  try {
+    if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+      fetch(url).then(r => r.blob()).then(b => navigator.clipboard.write([new ClipboardItem({ "image/png": b })]))
+        .then(() => flash(btn, "Copied"), () => { download(url, name); flash(btn, "Saved"); });
+    } else { download(url, name); flash(btn, "Saved"); }
+  } catch (e) { download(url, name); flash(btn, "Saved"); }
+}
+function addPngButtons() {
+  for (const node of document.querySelectorAll(".chart, .mini")) {
+    const card = node.closest(".card"); const head = card && card.querySelector(".card-head");
+    if (!head || head.querySelector("button.png")) continue;
+    head.append(el("button", { class: "small png", type: "button", title: "Copy chart as PNG (downloads if copying images is not allowed)", onclick: e => copyChart(node.id, e.target) }, "Copy PNG"));
+  }
+}
+
 /* ---------- quotes ---------- */
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
@@ -495,7 +803,7 @@ function initControls() {
   const count = key => { const c = {}; for (const p of D.pains) for (const v of [].concat(p[key])) c[v] = (c[v] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]); };
   fillSelect("f-product", "All products", count("prods").map(([v, n]) => [v, `${v} (${n})`]));
   fillSelect("f-comm", "All communities", count("comm").map(([v, n]) => [v, `${v} (${n})`]));
-  fillSelect("f-ut", "All user types", count("ut").map(([v, n]) => [v, `${v} (${n})`]));
+  fillSelect("f-ut", "All personas", count("ut").map(([v, n]) => [v, `${personaName(v)} (${n})`]));
   fillSelect("f-sev", "Any severity", [2, 3, 4, 5].map(n => [String(n), "Severity ≥ " + n]));
   const bind = (id, key, num) => $(id).addEventListener("change", e => { S[key] = num ? (+e.target.value || 1) : e.target.value; S.shown = 60; renderAll(); });
   bind("f-theme", "theme"); bind("f-product", "product"); bind("f-comm", "comm"); bind("f-ut", "ut"); bind("f-sev", "sev", true);
@@ -503,6 +811,7 @@ function initControls() {
   $("q").addEventListener("input", e => { clearTimeout(timer); timer = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); S.shown = 60; renderAll(); }, 150); });
   $("more").addEventListener("click", () => { S.shown += 60; renderQuotes(); });
   $("exportCsv").addEventListener("click", exportCsv);
+  $("exportJson").addEventListener("click", exportJson);
   $("themeToggle").addEventListener("click", () => {
     applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     for (const k of Object.keys(charts)) { charts[k].dispose(); delete charts[k]; }
@@ -516,6 +825,13 @@ function syncControls() {
 
 /* ---------- export ---------- */
 function csvCell(v) { const s = Array.isArray(v) ? v.join("; ") : String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function slug() { return D.meta.topic.replace(/[^a-z0-9]+/gi, "-").toLowerCase(); }
+function exportJson() {
+  const rows = filtered().map(p => Object.assign({ theme: (themeById[p.t] || {}).name || "" }, p));
+  const filters = { theme: S.theme && (themeById[S.theme] || {}).name, product: S.product, community: S.comm, persona: S.ut, min_severity: S.sev, search: S.q };
+  const blob = new Blob([JSON.stringify({ topic: D.meta.topic, filters, count: rows.length, quotes: rows }, null, 2)], { type: "application/json" });
+  download(URL.createObjectURL(blob), "painminer-" + slug() + ".json");
+}
 function exportCsv() {
   const cols = ["id", "theme", "pain", "quote", "cat", "prods", "sev", "ut", "comm", "month", "wtp", "sw", "link"];
   const rows = filtered().map(p => cols.map(c => csvCell(c === "theme" ? (themeById[p.t] || {}).name : p[c])).join(","));
@@ -546,13 +862,13 @@ function initTabs() {
 /* ---------- boot ---------- */
 function renderAll() {
   renderKpis(); renderChips();
-  renderBar(); renderBubble(); renderHeat(); renderTrend(); renderTree(); renderCompare();
-  renderQuotes(); renderOpps();
+  renderBar(); renderOppMap(); renderHeat(); renderTrend(); renderTree(); renderCompare();
+  renderQuotes(); renderOpps(); renderCompete(); renderImprove(); renderPersonas();
   for (const c of Object.values(charts)) c.resize();
 }
 function boot() {
   if (!window.echarts) document.body.classList.add("no-echarts");
-  renderHeader(); initControls(); initTabs();
+  renderHeader(); initControls(); renderGoal(); renderBank(); renderChanges(); initTabs(); addPngButtons();
   window.addEventListener("resize", () => { for (const c of Object.values(charts)) c.resize(); });
 }
 window.addEventListener("load", boot);

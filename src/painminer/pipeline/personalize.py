@@ -676,5 +676,6 @@ async def personalize(
     out = assemble(ctx, data, opps, groups, comps, flows, bank, themes)
     out["opportunities"] = opps
     out["language_bank"] = bank
-    out["fallback"] = not (res.ok and res.data)
+    # Offline runs use templates by design; only a failed live call counts as a fallback.
+    out["fallback"] = not (res.ok and res.data) and not isinstance(llm, OfflineLLM)
     return out

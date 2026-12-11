@@ -102,8 +102,52 @@ def dashboard_data(rd: RunData) -> dict[str, Any]:
         "opportunities": [o.model_dump() for o in syn.opportunities] if syn else [],
         "product_notes": syn.product_notes if syn else {},
         "compare": rd.extra.get("compare"),
+        "changes": rd.extra.get("diff"),
     }
+    data.update(personal_data(rd))
     return data
+
+
+def personal_data(rd: RunData) -> dict[str, Any]:
+    """Goal-specific panels. Keys a goal does not use are null, which hides their tab."""
+    pz = rd.extra.get("personalize") or {}
+    ctx = pz.get("context") or (rd.meta.context.model_dump(mode="json") if rd.meta.context else {})
+    goal = ctx.get("goal", "idea") if ctx else "idea"
+    section = pz.get("section", {})
+    return {
+        "pz": {
+            "goal": goal,
+            "title": section.get("title", ""),
+            "context": {
+                k: ctx.get(k)
+                for k in ("goal", "audience", "product_name", "competitors", "assumptions")
+            }
+            if ctx
+            else {},
+            "section": section,
+            "action_plan": pz.get("action_plan", []),
+            "audience_filter": pz.get("audience_filter", {}),
+            "fallback": bool(pz.get("fallback")),
+        }
+        if pz
+        else None,
+        "opp_rows": rd.extra.get("opportunities") or [],
+        "bank": rd.extra.get("language_bank") or [],
+        "personas_full": pz.get("personas", []),
+        "compete": {
+            "competitors": pz.get("competitors", []),
+            "switching": pz.get("switching", []),
+            "positioning": section.get("positioning", []),
+        }
+        if goal == "compete" and pz
+        else None,
+        "improve": section.get("requests") if goal == "improve" else None,
+        "marketing": {
+            k: section.get(k, []) for k in ("headlines", "hooks", "objections", "post_ideas")
+        }
+        if goal == "marketing"
+        else None,
+    }
 
 
 def render_dashboard(rd: RunData, path: Path | None = None) -> Path:
