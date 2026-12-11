@@ -55,8 +55,14 @@ def main() -> None:
         mobile.screenshot(path=str(OUT / "mobile.png"))
         browser.close()
     images = [Image.open(f).convert("RGB").resize((960, 600)) for f in frames]
-    images[0].save(OUT / "demo.gif", save_all=True, append_images=images[1:], duration=2200,
-                   loop=0, optimize=True)
+    images[0].save(
+        OUT / "demo.gif",
+        save_all=True,
+        append_images=images[1:],
+        duration=2200,
+        loop=0,
+        optimize=True,
+    )
     print(f"wrote {len(frames) + 1} screenshots and demo.gif to {OUT.relative_to(ROOT)}")
 
 

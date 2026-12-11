@@ -19,8 +19,12 @@ COMMON = ["--offline", "--threads", "240", "--yes", "--audience", "small agencie
 EXAMPLES = {
     "project-management-tools": ["--goal", "idea"],
     "project-management-tools-compete": [
-        "--goal", "compete", "--competitors", "ClickUp,Asana",
-        "--context", "Flowdesk: a client portal with time tracking and invoices for agencies",
+        "--goal",
+        "compete",
+        "--competitors",
+        "ClickUp,Asana",
+        "--context",
+        "Flowdesk: a client portal with time tracking and invoices for agencies",
     ],
 }
 DROP = ("raw.jsonl",)  # large and duplicated by the fixtures; regenerate locally if needed
@@ -42,8 +46,17 @@ def main() -> None:
         env = {**os.environ, "PAINMINER_HOME": str(tmp / "home"), "ANTHROPIC_API_KEY": ""}
         for name, args in EXAMPLES.items():
             run_dir = tmp / name
-            cmd = [sys.executable, "-m", "painminer", "run", TOPIC, *COMMON, *args,
-                   "--out", str(run_dir)]
+            cmd = [
+                sys.executable,
+                "-m",
+                "painminer",
+                "run",
+                TOPIC,
+                *COMMON,
+                *args,
+                "--out",
+                str(run_dir),
+            ]
             subprocess.run(cmd, check=True, env=env, cwd=ROOT, stdout=subprocess.DEVNULL)
             dest = ROOT / "examples" / name
             shutil.rmtree(dest, ignore_errors=True)
@@ -52,8 +65,10 @@ def main() -> None:
                 (dest / "data" / d).unlink(missing_ok=True)
             scrub(dest, tmp)
             meta = json.loads((dest / "data" / "run_meta.json").read_text())
-            print(f"{name}: {meta['stats']['pains_verified']} verified pains, "
-                  f"{meta['stats']['themes']} themes, goal {meta['context']['goal']}")
+            print(
+                f"{name}: {meta['stats']['pains_verified']} verified pains, "
+                f"{meta['stats']['themes']} themes, goal {meta['context']['goal']}"
+            )
 
 
 if __name__ == "__main__":

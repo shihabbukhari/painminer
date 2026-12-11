@@ -670,7 +670,7 @@ def personas(
     run_dir: Annotated[Path, typer.Argument(help="A finished run folder.")],
     offline: Annotated[bool, typer.Option()] = False,
 ) -> None:
-    """User-type breakdown and personas built from the evidence (writes personas.md)."""
+    """2 to 4 evidence-based personas, with counts, themes and quotes (writes personas.md)."""
     from painminer.commands.personas import personas as do_personas
 
     rd = load_run(run_dir)

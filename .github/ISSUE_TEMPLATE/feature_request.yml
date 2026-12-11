@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a source, command or report improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to find out or do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: dropdown
+    id: goal
+    attributes:
+      label: Which goal is this for?
+      options: [idea, improve, compete, marketing, other]
