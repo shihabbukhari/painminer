@@ -197,8 +197,9 @@ class LLMClient(ABC):
         last_error = ""
         attempt_req = req
         for _attempt in range(MAX_VALIDATION_RETRIES + 1):
+            hold = attempt_req.projected_cost()
             try:
-                self.tracker.check(attempt_req.projected_cost())
+                self.tracker.reserve(hold)
             except BudgetExceededError as exc:
                 self.budget_hit = True
                 return LLMResult(req, error=f"budget: {exc}")
@@ -209,6 +210,8 @@ class LLMClient(ABC):
             except LLMError as exc:
                 last_error = str(exc)
                 continue
+            finally:
+                self.tracker.release(hold)
             self._account(attempt_req, usage)
             try:
                 if req.validate is not None:

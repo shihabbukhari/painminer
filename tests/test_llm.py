@@ -163,3 +163,27 @@ async def test_truncated_output_is_an_error(stop: str) -> None:
     c = client([message({"a": 1}, stop=stop) for _ in range(3)])
     r = await AnthropicLLM("k", CostTracker(10), None, client=c).run_one(req())
     assert not r.ok and "max_tokens" in (r.error or "")
+
+
+async def test_concurrent_requests_cannot_overspend() -> None:
+    import asyncio
+
+    from painminer.llm import LLMClient, Usage
+
+    class SlowLLM(LLMClient):
+        name = "slow"
+        use_cache = False
+        calls = 0
+
+        async def call(self, r: LLMRequest) -> tuple[dict[str, Any], Usage]:
+            self.calls += 1
+            await asyncio.sleep(0.01)  # every worker is in flight before any is billed
+            return {}, Usage(input_tokens=100_000, output_tokens=0)
+
+    one = req().projected_cost()
+    tracker = CostTracker(budget_usd=one * 2.5)
+    llm = SlowLLM(tracker, concurrency=8)
+    res = await llm.run_many([req() for _ in range(8)])
+    assert llm.calls == 2
+    assert sum(r.ok for r in res) == 2
+    assert llm.budget_hit

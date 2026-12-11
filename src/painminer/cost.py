@@ -62,6 +62,7 @@ class CostTracker:
     budget_usd: float
     usage: dict[str, StageUsage] = field(default_factory=dict)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+    _reserved: float = field(default=0.0, repr=False)
 
     @property
     def spent(self) -> float:
@@ -73,10 +74,24 @@ class CostTracker:
 
     def check(self, projected_usd: float = 0.0) -> None:
         """Raise if spending ``projected_usd`` more would exceed the budget."""
-        if self.spent + projected_usd > self.budget_usd:
+        if self.spent + self._reserved + projected_usd > self.budget_usd:
             raise BudgetExceededError(
                 f"Budget of ${self.budget_usd:.2f} reached (spent ${self.spent:.2f})."
             )
+
+    def reserve(self, projected_usd: float) -> None:
+        """Atomically check and hold ``projected_usd`` for a request that is about to run.
+
+        Concurrent requests each reserve before calling, so eight in-flight calls cannot all
+        pass the check against the same unspent balance. Call :meth:`release` when done.
+        """
+        with self._lock:
+            self.check(projected_usd)
+            self._reserved += projected_usd
+
+    def release(self, projected_usd: float) -> None:
+        with self._lock:
+            self._reserved = max(0.0, self._reserved - projected_usd)
 
     def record(
         self,
