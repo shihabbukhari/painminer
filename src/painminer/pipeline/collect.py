@@ -39,8 +39,9 @@ def build_specs(plan: DiscoveryPlan, source: Source, sitewide_limit: int = 100) 
     if source.has_communities:
         for t in TIME_FILTERS:
             for s in SORTS:
-                for c in plan.communities:
-                    for q in plan.queries:
+                # Query-major order, so a capped source still covers every community.
+                for q in plan.queries:
+                    for c in plan.communities:
                         specs.append(SearchSpec(q, c, t, s, 100))
     return specs
 

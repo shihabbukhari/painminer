@@ -1,6 +1,6 @@
 ---
 name: pain-miner
-description: Research what people hate, struggle with or wish for in a product category, using real Hacker News (and optionally Reddit) threads, and produce a ranked report plus an interactive dashboard where every quote is verified word for word against its source. Use when the user asks what customers complain about, wants product ideas or market gaps, wants to know why people leave a competitor, wants pain points or "voice of customer" language for marketing, or says "pain miner". No API key needed.
+description: Research what people hate, struggle with or wish for in a product category, using real Reddit and Hacker News threads, and produce a ranked report plus an interactive dashboard where every quote is verified word for word against its source. Use when the user asks what customers complain about, wants product ideas or market gaps, wants to know why people leave a competitor, wants pain points or "voice of customer" language for marketing, or says "pain miner". No API key needed.
 ---
 
 # Pain Miner
@@ -31,11 +31,18 @@ Only ask what the user's message did not already say. Skip all of them if they s
 ## 2. Collect (no AI, about a minute)
 
 ```bash
-painminer collect "<topic>" --goal idea --audience "small agencies" --competitors "Asana,ClickUp" --threads 40
+painminer collect "<topic>" --goal idea --audience "small agencies" --competitors "Asana,ClickUp" \
+  --subreddits "projectmanagement,agency,freelance,smallbusiness,asana,clickup" \
+  --queries "project management tool,Asana,ClickUp,Jira,Trello,client portal" --threads 25
 ```
 
-- Hacker News needs no key. Add `--sources hackernews,reddit` only if the user already ran `painminer init` with Reddit credentials.
-- `--threads 40` gives a few hundred items, a good size to read in one session. Use 15 for a quick look, up to 100 for a deeper one.
+- Nobody needs a Reddit account or any key. Reddit is read from the PullPush public archive
+  (it trails Reddit by a few weeks to months; `collect` prints the newest date). If the user ran
+  `painminer init` with their own Reddit app, the live Reddit API is used instead.
+- Pick 4 to 8 subreddits where the audience talks about this topic, and 5 to 8 short queries
+  (product names and plain topic words, not sentences). Reddit search runs only inside those
+  subreddits, and at most 40 searches per run.
+- `--threads 25` gives a few hundred items, a good size to read in one session. Use 15 for a quick look, up to 60 for a deeper one.
 - It prints the run folder. Inside it, `claude/INSTRUCTIONS.md` says what to extract and `claude/batch-NNN.md` hold the items.
 
 ## 3. Read and extract (your part)

@@ -28,11 +28,13 @@ In Claude Code, add the plugin and ask in plain words:
 
 Claude asks at most three short questions, then:
 
-1. runs `painminer collect "<topic>"`, which fetches Hacker News threads (Reddit too if you set it up) with no AI and writes them in batches;
+1. runs `painminer collect "<topic>"`, which fetches Reddit and Hacker News threads with no AI and writes them in batches;
 2. reads every batch itself and writes the pains, praise and switching signals to `claude/pains.jsonl`;
 3. runs `painminer build <folder>`, which checks every quote word for word against its source, drops the ones that don't match, clusters, ranks and renders the dashboard and report.
 
-The Claude session you are already using is the model, so there is no key to create and no API bill. The skill lives in [`skills/pain-miner/SKILL.md`](skills/pain-miner/SKILL.md); copy that folder into `~/.claude/skills/` to use it without the plugin. It needs a shell and network access to `hn.algolia.com`, which Claude Code and Cowork have; the claude.ai chat sandbox may block it.
+The Claude session you are already using is the model, so there is no key to create and no API bill. The skill lives in [`skills/pain-miner/SKILL.md`](skills/pain-miner/SKILL.md); copy that folder into `~/.claude/skills/` to use it without the plugin. It needs a shell and network access to `api.pullpush.io` and `hn.algolia.com`, which Claude Code and Cowork have; the claude.ai chat sandbox may block it.
+
+**No Reddit account needed.** Reddit's own API refuses anonymous requests, so without Reddit keys Pain Miner reads Reddit from the [PullPush](https://pullpush.io) public archive. Your Reddit account is never involved. The archive trails Reddit by a few weeks to months, and `collect` prints the newest date it saw. If you want live Reddit data, create a free Reddit app and run `painminer init`; the official API is then used instead.
 
 ## Quickstart (CLI)
 
@@ -68,7 +70,7 @@ Proceed? [Y/n]
 ### Keys
 
 - **Anthropic.** Create an API key at [console.anthropic.com](https://console.anthropic.com/) and paste it into `painminer init`, or set `ANTHROPIC_API_KEY`.
-- **Reddit.** Create a "script" app at [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps) and paste the client id and secret into `painminer init`. Pain Miner uses Reddit's official OAuth API with your app's identity and respects its rate limits. Hacker News needs no key (Algolia API).
+- **Reddit (optional).** Without keys, Reddit is read from the PullPush public archive. For live data, create a "script" app at [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps) and paste the client id and secret into `painminer init`. Pain Miner uses Reddit's official OAuth API with your app's identity and respects its rate limits. Hacker News needs no key (Algolia API).
 
 Keys stay on your machine: `~/.painminer/config.toml` is written with `chmod 600`, and environment variables (`ANTHROPIC_API_KEY`, `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`) override it.
 
@@ -183,7 +185,7 @@ Time is mostly Reddit's rate limit (about 90 requests a minute). The budget (`--
 ```mermaid
 flowchart LR
     A[Onboarding<br/>goal · audience · product] --> B[Discover<br/>subreddits + queries]
-    B --> C[Collect<br/>Reddit OAuth · HN Algolia<br/>SQLite cache · redaction]
+    B --> C[Collect<br/>Reddit OAuth or PullPush · HN Algolia<br/>SQLite cache · redaction]
     C --> D[Filter<br/>Haiku: relevant?]
     D --> E[Extract<br/>Haiku: pains, praise,<br/>switches as strict JSON]
     E --> F{Verify<br/>quote in source?}
@@ -198,7 +200,7 @@ Each stage saves its output, so a run can resume from where it stopped. Prompts 
 
 ## Responsible use
 
-- Pain Miner reads only public posts through official APIs and follows their rate limits and terms. Use your own Reddit app and keep within [Reddit's Data API terms](https://redditinc.com/policies/data-api-terms).
+- Pain Miner reads only public posts and follows each service's rate limits. With your own Reddit app it uses the official API; keep within [Reddit's Data API terms](https://redditinc.com/policies/data-api-terms). Without one it reads the PullPush public archive slowly (one request per second, at most 40 searches per run); check PullPush's own terms before heavy use.
 - Usernames are redacted by default (`u/[redacted]`). Use `--keep-usernames` only when you have a reason to.
 - Use the output to understand problems, not to target, contact or profile individuals.
 - Quotes are short excerpts with links back to the source. Credit the community when you publish findings.

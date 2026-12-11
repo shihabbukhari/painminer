@@ -163,11 +163,11 @@ def build_env(
         for name in names:
             if name == "reddit":
                 if not cfg.has_reddit():
-                    err.print(
-                        "[red]No Reddit API credentials.[/red] Run [bold]painminer init[/bold] "
-                        "or use [bold]--sources hackernews[/bold]."
-                    )
-                    raise typer.Exit(2)
+                    # No Reddit app: read the public PullPush archive. No account involved.
+                    from painminer.sources.reddit_archive import RedditArchiveSource
+
+                    srcs.append(RedditArchiveSource())
+                    continue
                 from painminer.sources.reddit import RedditSource
 
                 srcs.append(
@@ -611,8 +611,8 @@ def collect(
         int, typer.Option(help="Top-scored comments kept per thread.", min=0)
     ] = 25,
     sources: Annotated[
-        str, typer.Option(help="hackernews (no key needed), reddit (needs painminer init).")
-    ] = "hackernews",
+        str, typer.Option(help="hackernews, reddit. Neither needs an account or key.")
+    ] = "hackernews,reddit",
     queries: Annotated[str | None, typer.Option(help="Comma-separated search queries.")] = None,
     subreddits: Annotated[str | None, typer.Option(help="Comma-separated subreddits.")] = None,
     products: Annotated[str | None, typer.Option(help="Comma-separated products.")] = None,
@@ -668,6 +668,21 @@ def collect(
         finally:
             await _close(env)
         console.print(f"[bold]Run folder:[/bold] {run_dir}")
+        for src in env.sources:
+            newest = getattr(src, "newest", 0.0)
+            if getattr(src, "failures", 0) and not newest:
+                console.print(
+                    "[yellow]Reddit archive (PullPush) did not answer, so this run uses the "
+                    "other sources only.[/yellow]"
+                )
+            elif newest:
+                from datetime import UTC, datetime
+
+                day = datetime.fromtimestamp(newest, tz=UTC).strftime("%Y-%m-%d")
+                console.print(
+                    f"Reddit via the PullPush public archive (no Reddit account needed); "
+                    f"newest post or comment: {day}."
+                )
         console.print(
             f"{len(items):,} items to read in {len(batches)} batches: {run_dir / 'claude'}"
         )

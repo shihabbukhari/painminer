@@ -468,11 +468,14 @@ function renderOppMap() {
   const xs = pts.map(p => p.value[0]).sort((a, b) => a - b), ys = pts.map(p => p.value[1]).sort((a, b) => a - b);
   const med = a => a.length ? a[Math.floor(a.length / 2)] : 0;
   const mx = med(xs), my = med(ys), maxT = Math.max(1, ...pts.map(p => p.value[2]));
+  // Zoom severity to the range the data covers, so close values don't pile up on one line.
+  let ylo = Math.max(1, Math.floor((ys[0] - 0.3) * 2) / 2), yhi = Math.min(5, Math.ceil((ys[ys.length - 1] + 0.3) * 2) / 2);
+  if (yhi - ylo < 1.5) { const mid = (ylo + yhi) / 2; ylo = Math.max(1, mid - 0.75); yhi = Math.min(5, ylo + 1.5); }
   // Label the most important points, skipping any that sit on top of one already labelled.
-  const spanX = Math.max(1, ...xs) - Math.min(0, ...xs), kept = [];
+  const spanX = Math.max(1, ...xs) - Math.min(0, ...xs), spanY = yhi - ylo, kept = [];
   for (const p of [...pts].sort((a, b) => b.value[0] * b.value[1] - a.value[0] * a.value[1])) {
     if (kept.length >= 6) break;
-    if (kept.every(q => Math.abs(q.value[0] - p.value[0]) > spanX * 0.14 || Math.abs(q.value[1] - p.value[1]) > 0.35)) kept.push(p);
+    if (kept.every(q => Math.abs(q.value[0] - p.value[0]) > spanX * 0.2 || Math.abs(q.value[1] - p.value[1]) > spanY * 0.12)) kept.push(p);
   }
   const labelled = new Set(kept.map(p => p.id));
   const levels = ["unsolved", "partly", "solved"];
@@ -485,7 +488,7 @@ function renderOppMap() {
     labelLayout: { hideOverlap: true, moveOverlap: "shiftY" },
     markArea: i ? undefined : { silent: true, itemStyle: { color: cssVar("--accent-soft") },
       label: { color: cssVar("--muted"), position: "insideTopRight", fontSize: 11 },
-      data: [[{ name: "underserved: frequent, severe", xAxis: mx, yAxis: my }, { xAxis: "max", yAxis: 5 }]] },
+      data: [[{ name: "underserved: frequent, severe", xAxis: mx, yAxis: my }, { xAxis: "max", yAxis: yhi }]] },
   }));
   ch.setOption(Object.assign(baseOpts(), {
     grid: { left: 12, right: 90, top: 36, bottom: 28, containLabel: true },
@@ -495,7 +498,7 @@ function renderOppMap() {
       `${esc(SOLVE_LABEL[p.data.level])} (estimate: ${p.data.praise} praise)<br><span style="opacity:.8">${esc(short(p.data.summary || "", 160))}</span>` +
       (p.data.quote ? `<br><i>“${esc(short(p.data.quote, 160))}”</i>` : "") : "" }),
     xAxis: Object.assign({ type: "value", name: "mentions", nameLocation: "middle", nameGap: 26 }, axisStyle()),
-    yAxis: Object.assign({ type: "value", min: 1, max: 5 }, axisStyle()),
+    yAxis: Object.assign({ type: "value", min: ylo, max: yhi, name: "severity", nameTextStyle: { color: cssVar("--muted") } }, axisStyle()),
     series,
   }), true);
   ch.off("click"); ch.on("click", e => e.data && e.data.id && setFilter("theme", e.data.id));

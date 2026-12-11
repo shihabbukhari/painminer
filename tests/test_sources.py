@@ -204,3 +204,67 @@ def test_hn_query_strips_reddit_phrasing() -> None:
 def test_hn_text() -> None:
     assert hn_text("a<p>b &amp; c") == "a\n\nb & c"
     assert hn_text(None) == ""
+
+
+@respx.mock
+async def test_reddit_archive_needs_no_account() -> None:
+    from painminer.sources.reddit_archive import RedditArchiveSource
+
+    respx.get("https://api.pullpush.io/reddit/search/submission/").respond(
+        json={
+            "data": [
+                {
+                    "id": "abc",
+                    "subreddit": "agency",
+                    "title": "Asana is too expensive",
+                    "selftext": "Seats add up &amp; clients",
+                    "created_utc": 1_780_000_000,
+                    "permalink": "/r/agency/comments/abc/asana/",
+                    "num_comments": 1,
+                },
+                {
+                    "id": "zzz",
+                    "subreddit": "agency",
+                    "title": "Yoga pants",
+                    "selftext": "",
+                    "created_utc": 1_780_000_000,
+                },
+            ]
+        }
+    )
+    respx.get("https://api.pullpush.io/reddit/search/comment/").respond(
+        json={
+            "data": [
+                {"id": "c1", "body": "[removed]", "score": 9},
+                {
+                    "id": "c2",
+                    "body": "We pay for 12 seats &amp; use 4.",
+                    "score": 3,
+                    "created_utc": 1_780_000_500,
+                    "author": "x",
+                },
+                {"id": "c3", "body": "Rule reminder", "author": "AutoModerator"},
+            ]
+        }
+    )
+    src = RedditArchiveSource(min_interval=0)
+    assert await src.search(SearchSpec("Asana", None, "year")) == []  # never site-wide
+    posts = await src.search(SearchSpec("switching from Asana", "agency", "year"))
+    assert [p.id for p in posts] == ["reddit:t3_abc"]
+    assert posts[0].body == "Seats add up & clients" and posts[0].display_community == "r/agency"
+    cs = await src.fetch_comments(posts[0], 10)
+    assert [c.body for c in cs] == ["We pay for 12 seats & use 4."]
+    assert cs[0].permalink == "https://www.reddit.com/r/agency/comments/abc/_/c2/"
+    assert src.newest == 1_780_000_500
+    await src.aclose()
+
+
+@respx.mock
+async def test_reddit_archive_down_skips_reddit() -> None:
+    from painminer.sources.reddit_archive import RedditArchiveSource
+
+    respx.get("https://api.pullpush.io/reddit/search/submission/").respond(status_code=503)
+    src = RedditArchiveSource(min_interval=0)
+    assert await src.search(SearchSpec("Asana", "agency", "year")) == []
+    assert src.failures == 1
+    await src.aclose()

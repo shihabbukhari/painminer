@@ -78,3 +78,6 @@ Short records of choices made while building Pain Miner, with the reason for eac
 
 **35. In skill mode Claude names the themes.** `build` writes the clusters to `claude/THEMES.md` with a signature; Claude writes `claude/themes.json` and builds again. Names apply only when the signature matches the current clusters, so stale names never land on different pains.
 \n
+
+**36. Reddit without an account reads the PullPush archive.** Reddit's API returns 403 to anonymous requests, and asking every user to create a Reddit app stops most of them. Without credentials the `reddit` source reads api.pullpush.io instead: subreddit-scoped searches only (site-wide search is noisy), one request per second, at most 40 searches per run, retries on rate limits, and a failure skips Reddit instead of stopping the run. Archived comment counts are captured at archive time, so ranking relies on search hits and the topic appearing in the post. The newest date seen is printed so users know how fresh the data is. With credentials, the official OAuth API is used as before.
+
