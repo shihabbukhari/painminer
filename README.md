@@ -15,7 +15,26 @@ Pain Miner reads Reddit and Hacker News threads about a topic, pulls out the com
 
 > The screenshots and `examples/` come from synthetic fixture posts bundled with the tool, so you can try everything with no keys and no network. Product names in them are for illustration.
 
-## Quickstart
+## Use it as a Claude skill (no API key)
+
+In Claude Code, add the plugin and ask in plain words:
+
+```
+/plugin marketplace add shihabbukhari/painminer
+/plugin install painminer@painminer
+```
+
+> What do people hate about project management tools? I want a product idea for small agencies.
+
+Claude asks at most three short questions, then:
+
+1. runs `painminer collect "<topic>"`, which fetches Hacker News threads (Reddit too if you set it up) with no AI and writes them in batches;
+2. reads every batch itself and writes the pains, praise and switching signals to `claude/pains.jsonl`;
+3. runs `painminer build <folder>`, which checks every quote word for word against its source, drops the ones that don't match, clusters, ranks and renders the dashboard and report.
+
+The Claude session you are already using is the model, so there is no key to create and no API bill. The skill lives in [`skills/pain-miner/SKILL.md`](skills/pain-miner/SKILL.md); copy that folder into `~/.claude/skills/` to use it without the plugin. It needs a shell and network access to `hn.algolia.com`, which Claude Code and Cowork have; the claude.ai chat sandbox may block it.
+
+## Quickstart (CLI)
 
 ```bash
 pipx install git+https://github.com/shihabbukhari/painminer   # or: uv tool install git+...
@@ -97,7 +116,7 @@ If you give an audience, pains from those authors count 1.5× in the rankings, a
 
 ![Opportunity map](docs/img/opportunity-map.png)
 
-- **Overview:** your goal and context as chips, the **For your goal** panel with the action plan, themes by mentions, the **opportunity map** (x = mentions, y = severity, size = threads, color = solve level; the underserved corner is shaded; hover shows the summary and top quote; click filters everything), a product × theme heatmap and a category treemap.
+- **Overview:** the **top finding** first (the strongest opportunity with its mentions, threads, severity and the suggested next step), then **every theme ranked** with a bar sized by mentions, solve level, products, willingness to pay and a verified quote (click a row to filter), the **For your goal** panel with the action plan, themes by mentions, the **opportunity map** (x = mentions, y = severity, size = threads, color = solve level; the underserved corner is shaded; hover shows the summary and top quote; click filters everything), a product × theme heatmap and a category treemap.
 - **Quote explorer:** filter by theme, product, persona, subreddit and severity, or search. Export the current filter as **CSV or JSON**.
 - **Compete** (goal `compete`): share of complaints per competitor and a Sankey of product → reason → destination.
 - **Improve** (goal `improve`): a gap chart colored by already solved, partly and gap.
@@ -144,6 +163,8 @@ Time is mostly Reddit's rate limit (about 90 requests a minute). The budget (`--
 
 | Command | What it does |
 |---|---|
+| `painminer collect "topic"` | Skill mode, step 1: fetch threads with no AI and write `claude/batch-*.md` for Claude to read |
+| `painminer build <run>` | Skill mode, step 2: verify Claude's quotes, cluster, rank and render. `--status` shows progress |
 | `painminer init` | Save your Reddit and Anthropic credentials to `~/.painminer/config.toml` |
 | `painminer run "topic"` | Plan, estimate, ask, then collect, analyze and report. Flags: `--threads`, `--goal`, `--audience`, `--context`, `--product-url`, `--competitors`, `--brief`, `--budget`, `--batch`, `--subreddits`, `--sources`, `--keep-usernames`, `--offline`, `--dry-run`, `--yes` |
 | `painminer resume <run>` | Continue a run that stopped (budget, interruption, error) |

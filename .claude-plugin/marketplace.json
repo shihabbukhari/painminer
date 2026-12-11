@@ -1,0 +1,11 @@
+{
+  "name": "painminer",
+  "owner": { "name": "Pain Miner contributors" },
+  "plugins": [
+    {
+      "name": "painminer",
+      "source": "./",
+      "description": "Evidence-backed pain point research from Hacker News and Reddit, with verified quotes and a dashboard. No API key needed."
+    }
+  ]
+}

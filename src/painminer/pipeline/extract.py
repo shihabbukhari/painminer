@@ -74,7 +74,12 @@ def build_requests(
                 "topic": topic,
                 "products": products,
                 "items": [
-                    {"id": lid, "text": it.text, "title": it.title if it.kind == "post" else ""}
+                    {
+                        "id": lid,
+                        "item_id": it.id,
+                        "text": it.text,
+                        "title": it.title if it.kind == "post" else "",
+                    }
                     for lid, it in id_map.items()
                 ],
             },

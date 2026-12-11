@@ -63,3 +63,12 @@ Short records of choices made while building Pain Miner, with the reason for eac
 **28. `personas` command reuses the personalization code.** Both write the same `data/personas.json` (2–4 personas) so the report, dashboard and command never disagree.
 
 **29. Examples are synthetic and labeled.** `examples/` is generated from the bundled fixtures by `scripts/make_examples.py`, with `raw.jsonl` left out to keep the repo small. Every report and dashboard built from fixtures carries an "Example data" banner.
+
+**30. Skill mode makes the Claude session the model.** `collect` runs discovery, collection and a light spam filter with no AI and writes items in batches of 25. Claude writes extractions as JSONL keyed by item id; `build` feeds them through `HostLLM`, so they go through the exact same verification, clustering, ranking and rendering as API runs. A quote Claude paraphrases is dropped just like one from the API. Items Claude did not answer fall back to the rule-based extractor, and `build` says how many.
+
+**31. Every `claude/*.jsonl` file is read.** Subagents can each write their own file in parallel without locking; duplicate item ids are merged. `build --status` reports answered and missing items so a session can resume.
+
+**32. Skill mode defaults are small.** 40 threads and 25 comments per thread, a few hundred items, is what one session can read carefully. API mode keeps the 1,000-thread default.
+
+**33. Overview leads with the top finding, then the full ranked list.** Chosen from three directions built from Mobbin references (ranked list: Churnkey, Tally, Shopify; metric strip and big chart: Semrush, Front, Slack; top finding first: Churnkey, Profound, Mixpanel). The user picked the top finding plus the whole ranked list. For the `idea` goal, the goal panel no longer repeats the same five cards: what to build first is shown on each ranked row.
+

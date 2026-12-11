@@ -48,8 +48,8 @@ def src() -> RedditSource:
 
 
 def test_user_agent() -> None:
-    assert user_agent("me") == "python:painminer:0.1.0 (by /u/me)"
-    assert user_agent("") == "python:painminer:0.1.0"
+    assert user_agent("me") == "python:painminer:0.2.0 (by /u/me)"
+    assert user_agent("") == "python:painminer:0.2.0"
 
 
 @respx.mock

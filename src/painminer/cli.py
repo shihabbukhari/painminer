@@ -127,6 +127,7 @@ def build_env(
     sources: str = DEFAULT_SOURCES,
     need_sources: bool = True,
     products: list[str] | None = None,
+    host: bool = False,
 ) -> Env:
     cfg = load_config()
     tracker = CostTracker(budget_usd=budget if budget is not None else cfg.budget_usd)
@@ -143,7 +144,11 @@ def build_env(
             llm = OfflineLLM(tracker, products=known)
         if need_sources:
             srcs = [FixtureSource(fixtures or bundled_fixtures())]
-    if not offline:
+    if host and not offline:
+        from painminer.llm_offline import OfflineLLM
+
+        llm = OfflineLLM(tracker, products=products or [])
+    if not offline and not host:
         if not cfg.has_anthropic():
             err.print(
                 "[red]No Anthropic API key.[/red] Set ANTHROPIC_API_KEY or run "
@@ -584,6 +589,150 @@ def resume(
             print_done(await runner.run(opts))
         finally:
             await _close(env)
+
+    asyncio.run(go())
+
+
+# ---------------------------------------------------------------------------
+# skill mode: Claude is the model, no API key
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def collect(
+    topic: Annotated[
+        str, typer.Argument(help='Product category, e.g. "project management tools".')
+    ],
+    out: Annotated[
+        Path | None, typer.Option(help="Run folder (default reports/<topic>-<date>).")
+    ] = None,
+    threads: Annotated[int, typer.Option(help="How many threads to read.", min=5)] = 40,
+    max_comments_per_thread: Annotated[
+        int, typer.Option(help="Top-scored comments kept per thread.", min=0)
+    ] = 25,
+    sources: Annotated[
+        str, typer.Option(help="hackernews (no key needed), reddit (needs painminer init).")
+    ] = "hackernews",
+    queries: Annotated[str | None, typer.Option(help="Comma-separated search queries.")] = None,
+    subreddits: Annotated[str | None, typer.Option(help="Comma-separated subreddits.")] = None,
+    products: Annotated[str | None, typer.Option(help="Comma-separated products.")] = None,
+    goal: Annotated[str, typer.Option(help="idea, improve, compete or marketing.")] = "idea",
+    audience: Annotated[str, typer.Option(help='Who it is for, e.g. "small agencies".')] = "",
+    context: Annotated[str, typer.Option(help="One line about your product, if any.")] = "",
+    competitors: Annotated[str | None, typer.Option(help="Comma-separated competitors.")] = None,
+    fixtures: Annotated[
+        Path | None, typer.Option(help="Read items from a JSONL file instead of the APIs.")
+    ] = None,
+) -> None:
+    """Skill mode, step 1: fetch threads with no AI and write batches for Claude to read.
+
+    Then Claude reads claude/batch-*.md, appends to claude/pains.jsonl, and runs painminer build.
+    """
+    from painminer.commands.skill import collect_for_host
+    from painminer.onboarding import audience_types
+
+    if goal not in ("idea", "improve", "compete", "marketing"):
+        err.print("[red]--goal must be one of: idea, improve, compete, marketing.[/red]")
+        raise typer.Exit(2)
+    comps = _split(competitors) or []
+    ctx = RunContext(
+        goal=goal,
+        audience=audience,
+        audience_types=audience_types(audience),
+        context=context,
+        competitors=comps,
+        sources={"goal": "flag", "audience": "flag" if audience else "default"},
+    )
+    prods = products_for(ctx, _split(products))
+    env = build_env(None, False, False, fixtures, sources, products=prods, host=True)
+    run_dir = out or new_run_dir(Path(env.cfg.reports_dir), topic)
+    opts = RunOptions(
+        context=ctx,
+        topic=topic,
+        threads=threads,
+        max_comments=max_comments_per_thread,
+        subreddits=_split(subreddits),
+        queries=_split(queries),
+        products=prods,
+        budget=0.0,
+        synthetic=bool(fixtures),
+        extra_params={"mode": "skill", **_fixture_params(False, fixtures)},
+    )
+
+    async def go() -> None:
+        runner = Runner(
+            run_dir, env.cfg, env.llm, env.sources, env.cache, env.tracker, reporter=RichReporter()
+        )
+        try:
+            items, batches = await collect_for_host(runner, opts)
+        finally:
+            await _close(env)
+        console.print(f"[bold]Run folder:[/bold] {run_dir}")
+        console.print(
+            f"{len(items):,} items to read in {len(batches)} batches: {run_dir / 'claude'}"
+        )
+        console.print(
+            "Next: read each claude/batch-*.md, follow claude/INSTRUCTIONS.md, append to "
+            f"claude/pains.jsonl, then run [bold]painminer build {run_dir}[/bold]"
+        )
+
+    asyncio.run(go())
+
+
+@app.command()
+def build(
+    run_dir: Annotated[Path, typer.Argument(help="The folder painminer collect made.")],
+    status: Annotated[
+        bool, typer.Option("--status", help="Only show how many items Claude has answered.")
+    ] = False,
+) -> None:
+    """Skill mode, step 2: verify Claude's quotes, cluster, rank and render the dashboard."""
+    from painminer.commands.skill import build_from_host, coverage
+    from painminer.llm_host import HostLLM, load_host_extractions
+
+    cov = coverage(run_dir)
+    console.print(
+        f"Claude answered {cov['answered']:,} of {cov['asked']:,} items "
+        f"({cov['pains']:,} pains proposed)."
+    )
+    for p in cov["problems"][:10]:
+        err.print(f"[yellow]{p}[/yellow]")
+    if status:
+        if cov["missing"]:
+            console.print(f"Not answered yet, e.g.: {', '.join(cov['missing'][:5])}")
+        return
+    rd = load_run(run_dir)
+    p = rd.meta.params
+    fixtures = Path(p["fixtures"]) if p.get("fixtures") else None
+    env = build_env(
+        None, False, False, fixtures, need_sources=False, products=p.get("products"), host=True
+    )
+    ext, _ = load_host_extractions(run_dir)
+    llm = HostLLM(ext, env.tracker, products=p.get("products") or [])
+    opts = RunOptions(
+        context=rd.meta.context,
+        topic=rd.meta.topic,
+        threads=p.get("threads", 40),
+        max_comments=p.get("max_comments_per_thread", 25),
+        products=p.get("products"),
+        budget=0.0,
+        synthetic=rd.meta.synthetic,
+    )
+
+    async def go() -> None:
+        runner = Runner(
+            Path(run_dir), env.cfg, llm, [], env.cache, env.tracker, reporter=RichReporter()
+        )
+        try:
+            done = await build_from_host(runner, opts)
+        finally:
+            await _close(env)
+        print_done(done)
+        if llm.fallback:
+            console.print(
+                f"[dim]{llm.fallback:,} items Claude did not answer used the rule-based "
+                "extractor.[/dim]"
+            )
 
     asyncio.run(go())
 

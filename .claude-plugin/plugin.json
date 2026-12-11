@@ -1,0 +1,10 @@
+{
+  "name": "painminer",
+  "version": "0.2.0",
+  "description": "Find what people hate about any product category. Claude reads Hacker News (and Reddit) threads, every quote is verified verbatim, and you get a ranked report and an interactive dashboard. No API key needed.",
+  "author": { "name": "Pain Miner contributors" },
+  "homepage": "https://github.com/shihabbukhari/painminer",
+  "repository": "https://github.com/shihabbukhari/painminer",
+  "license": "MIT",
+  "keywords": ["market-research", "customer-research", "reddit", "hacker-news", "product-ideas"]
+}

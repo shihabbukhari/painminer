@@ -2,7 +2,7 @@
 
 > **Example data.** This report was generated from synthetic fixture posts that ship with Pain Miner, not from real Reddit or Hacker News threads. Product names are used for illustration only.
 
-*Pain Miner 0.1.0 · 240 threads and 1832 comments read · 1360 verified pain points · 15 themes · data from 2025-01 to 2026-11 · generated 2026-12-11*
+*Pain Miner 0.2.0 · 240 threads and 1832 comments read · 1360 verified pain points · 15 themes · data from 2025-01 to 2026-11 · generated 2026-12-11*
 
 ## For your goal: Find a product idea worth building
 

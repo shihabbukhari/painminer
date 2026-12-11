@@ -115,6 +115,39 @@ button.small { padding: 2px 8px; font-size: 12px; border-radius: 6px; }
 .cols { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .st-new, .st-rising { color: var(--warn); font-weight: 600; }
 .st-fading, .st-gone { color: var(--good); }
+.lead { margin-bottom: 18px; }
+.lead .lab { color: var(--muted); font-size: 12.5px; margin-bottom: 4px; }
+.lead h2.big { font-size: 22px; font-weight: 650; letter-spacing: -.01em; margin: 0 0 14px;
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; line-height: 1.25; }
+.lead .stats { display: flex; gap: 40px; flex-wrap: wrap; margin-bottom: 14px; }
+.lead .stats .v { font-size: 28px; font-weight: 650; color: var(--accent); letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; }
+.lead .stats .l { color: var(--muted); font-size: 12.5px; }
+.lead p { margin: 0 0 6px; font-size: 16px; max-width: 900px; }
+.lead p b { font-weight: 650; }
+.lead .next { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.rk { display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 12px; padding: 14px 0;
+  border-top: 1px solid var(--line); }
+.rk:first-child { border-top: none; padding-top: 4px; }
+.rk.click { cursor: pointer; }
+.rk.click:hover h3 { color: var(--accent); }
+.rk .n { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.rk h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; line-height: 1.35; }
+.rk .st { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.rk .st b { color: var(--text); font-weight: 600; }
+.rk .bar { grid-column: 2 / 4; height: 8px; border-radius: 4px; background: var(--accent-soft);
+  overflow: hidden; margin: 6px 0 2px; }
+.rk .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.rk .more { grid-column: 2 / 4; font-size: 13px; color: var(--muted); }
+.rk .more .q { margin-top: 4px; }
+.showall { margin-top: 8px; }
+@media (max-width: 640px) {
+  .rk { grid-template-columns: 22px 1fr; }
+  .rk .st { grid-column: 2; text-align: left; white-space: normal; }
+  .rk .bar, .rk .more { grid-column: 2; }
+  .lead .stats { gap: 24px; }
+}
 @media (max-width: 900px) {
   .c6, .c4, .c8 { grid-column: span 12; }
   .wrap { padding: 18px 14px 48px; }
@@ -138,6 +171,7 @@ button.small { padding: 2px 8px; font-size: 12px; border-radius: 6px; }
     </div>
   </header>
   <div id="banners"></div>
+  <section class="card lead" id="lead" aria-label="Top finding" hidden></section>
   <section class="kpis" id="kpis" aria-label="Key numbers"></section>
 
   <nav class="tabs" id="tabs" role="tablist"></nav>
@@ -151,6 +185,10 @@ button.small { padding: 2px 8px; font-size: 12px; border-radius: 6px; }
         <div id="goalBody"></div>
         <h2 style="margin-top:16px">Action plan</h2>
         <ol class="plan" id="plan"></ol>
+      </div>
+      <div class="card c12" id="rankCard">
+        <div class="card-head"><h2>Every theme, ranked</h2><span class="hint">bar = mentions · click a row to filter</span></div>
+        <div id="rankList"></div>
       </div>
       <div class="card c6">
         <div class="card-head"><h2>Themes by mentions</h2><span class="hint">click a bar to filter</span></div>
@@ -407,7 +445,7 @@ function renderBar() {
     yAxis: Object.assign({ type: "category", data: rows.map(r => short(r.t.name, 34)) }, axisStyle(), { splitLine: { show: false } }),
     series: [{ type: "bar", data: rows.map(r => ({ value: r.n, id: r.t.id,
       itemStyle: { color: !S.theme || S.theme === r.t.id ? accent : cssVar("--line"), borderRadius: [0, 4, 4, 0] } })),
-      barMaxWidth: 18 }],
+      barMaxWidth: 18, label: { show: true, position: "right", color: cssVar("--muted"), fontSize: 11 } }],
   }), true);
   ch.off("click"); ch.on("click", e => setFilter("theme", e.data.id));
 }
@@ -441,7 +479,7 @@ function renderOppMap() {
       data: [[{ name: "underserved: frequent, severe", xAxis: mx, yAxis: my }, { xAxis: "max", yAxis: 5 }]] },
   }));
   ch.setOption(Object.assign(baseOpts(), {
-    grid: { left: 12, right: 24, top: 36, bottom: 28, containLabel: true },
+    grid: { left: 12, right: 90, top: 36, bottom: 28, containLabel: true },
     legend: { top: 0, textStyle: { color: cssVar("--muted"), fontSize: 11 } },
     tooltip: Object.assign(baseOpts().tooltip, { extraCssText: "max-width:320px;white-space:normal", formatter: p => p.data && p.data.name ?
       `<b>${esc(p.data.name)}</b><br>${p.data.value[0]} mentions · severity ${p.data.value[1]} · ${p.data.value[2]} threads<br>` +
@@ -542,6 +580,53 @@ function renderCompare() {
       el("td", { text: p.headline || "" }), el("td", { text: (p.worst_categories || []).join(", ") }))));
 }
 
+
+/* ---------- top finding + ranked list ---------- */
+const rankRow = (o, i, max, extra) => el("div", { class: "rk" + (o.theme_id ? " click" : ""),
+    onclick: o.theme_id ? () => setFilter("theme", o.theme_id) : null },
+  el("div", { class: "n", text: String(i + 1) }),
+  el("h3", {}, o.name, badge(o.solve_level || "unsolved")),
+  el("div", { class: "st" }, el("b", { text: fmt(o.frequency) }), " mentions · " + fmt(o.threads) + " threads · severity " + (+o.severity).toFixed(1)),
+  el("div", { class: "bar" }, el("i", { style: "width:" + (100 * o.frequency / (max || 1)).toFixed(1) + "%" })),
+  el("div", { class: "more" }, extra || "", quoteLine(o.top_quote)));
+
+function renderLead() {
+  const o = (D.opp_rows || [])[0], box = $("lead");
+  if (!o) return;
+  const k = D.kpis, who = o.who || [];
+  const step = D.pz && (D.pz.action_plan || [])[0];
+  box.replaceChildren(
+    el("div", { class: "lab", text: "Top finding" }),
+    el("h2", { class: "big" }, o.name, badge(o.solve_level || "unsolved")),
+    el("div", { class: "stats" }, ...[[fmt(o.frequency), "mentions"], [fmt(o.threads), "threads"],
+      [(+o.severity).toFixed(1), "severity (1 to 5)"], [fmt(o.wtp || 0), "would pay"]].map(([v, l]) =>
+      el("div", {}, el("div", { class: "v", text: v }), el("div", { class: "l", text: l })))),
+    el("p", {}, "Out of ", el("b", { text: fmt(k.pains) + " verified pains" }), " in ", el("b", { text: fmt(k.threads) + " threads" }),
+      ", the strongest opportunity is ", el("b", { text: "“" + o.name + "”" }), ": ", el("b", { text: fmt(o.frequency) + " mentions" }),
+      " across ", el("b", { text: fmt(o.threads) + " threads" }), (o.products || []).length ? ", most often about " + o.products.slice(0, 3).join(", ") : "",
+      ". " + (o.solve_reason || "")),
+    quoteLine(o.top_quote),
+    step ? el("div", { class: "next" }, el("b", { text: "Suggested next step: " }), step.step) : null);
+  box.hidden = false;
+  $("summary").hidden = true;
+}
+
+let rankAll = false;
+function renderRank() {
+  const rows = D.opp_rows || [];
+  if (!rows.length) { $("rankCard").style.display = "none"; return; }
+  const max = Math.max(...rows.map(o => o.frequency));
+  const shown = rankAll ? rows : rows.slice(0, 6);
+  const idea = Object.fromEntries(((D.pz && D.pz.goal === "idea" && (D.pz.section || {}).opportunities) || []).map(o => [o.theme_id || o.name, o]));
+  const list = shown.map((o, i) => rankRow(o, i, max,
+    ((o.products || []).length ? "Most about " + o.products.slice(0, 3).join(", ") + " · " : "") + fmt(o.praise || 0) + " praise · WTP " + fmt(o.wtp || 0) + " · switching " + fmt(o.switching || 0) +
+    ((idea[o.theme_id] || idea[o.name] || {}).who ? " · For: " + idea[o.theme_id || o.name].who.join(", ") : "") +
+    ((idea[o.theme_id] || idea[o.name] || {}).build_first ? " · Build first (interpretation): " + (idea[o.theme_id] || idea[o.name]).build_first : "")));
+  if (rows.length > 6) list.push(el("button", { type: "button", class: "showall", onclick: () => { rankAll = !rankAll; renderRank(); } },
+    rankAll ? "Show top 6" : "Show all " + rows.length));
+  $("rankList").replaceChildren(...list);
+}
+
 /* ---------- personalization ---------- */
 const personaByUt = Object.fromEntries((D.personas_full || []).map(p => [p.user_type, p]));
 const personaName = ut => personaByUt[ut] ? personaByUt[ut].name + " (" + ut + ")" : ut;
@@ -558,12 +643,8 @@ function renderGoal() {
   let items = [];
   if (g === "idea") {
     $("goalHint").textContent = "top 5 by mentions × severity, audience-weighted, lowered where tools already get praise";
-    items = (sec.opportunities || []).map((o, i) => el("div", { class: "gitem" },
-      el("h3", { text: (i + 1) + ". " + o.name }),
-      el("div", { class: "row" }, badge(o.solve_level), " ", fmt(o.frequency) + " mentions · " + fmt(o.threads) + " threads · severity " + o.severity.toFixed(1)),
-      el("div", { class: "row", text: "For: " + (o.who || []).join(", ") + " · WTP " + o.wtp + " · switching " + o.switching }),
-      o.build_first ? el("div", { class: "row", text: "Build first (interpretation): " + o.build_first }) : null,
-      quoteLine(o.top_quote)));
+    $("goalHint").textContent = "what to build first for each theme is in the ranked list below";
+    body.replaceChildren();
   } else if (g === "improve") {
     $("goalHint").textContent = "gaps first; see the Improve tab for the full list";
     items = (sec.requests || []).slice(0, 6).map(r => el("div", { class: "gitem" },
@@ -584,7 +665,7 @@ function renderGoal() {
       el("h3", { text: "“" + h.phrase + "”" }), el("div", { class: "row", text: h.count + " quotes · " + h.theme }),
       el("button", { class: "small", type: "button", onclick: e => copyText(h.phrase, e.target) }, "Copy")));
   }
-  body.replaceChildren(el("div", { class: "goalgrid" }, ...items));
+  if (g !== "idea") body.replaceChildren(el("div", { class: "goalgrid" }, ...items));
   $("plan").replaceChildren(...(D.pz.action_plan || []).map(s => el("li", {}, el("b", { text: s.step }), " ",
     el("span", { class: "proof", text: "Proof: " + fmt(s.proof.mentions) + " mentions in " + fmt(s.proof.threads) + " threads." }),
     s.proof.quote ? quoteLine(s.proof.quote) : null)));
@@ -863,12 +944,12 @@ function initTabs() {
 function renderAll() {
   renderKpis(); renderChips();
   renderBar(); renderOppMap(); renderHeat(); renderTrend(); renderTree(); renderCompare();
-  renderQuotes(); renderOpps(); renderCompete(); renderImprove(); renderPersonas();
+  renderQuotes(); renderOpps(); renderRank(); renderCompete(); renderImprove(); renderPersonas();
   for (const c of Object.values(charts)) c.resize();
 }
 function boot() {
   if (!window.echarts) document.body.classList.add("no-echarts");
-  renderHeader(); initControls(); renderGoal(); renderBank(); renderChanges(); initTabs(); addPngButtons();
+  renderHeader(); renderLead(); initControls(); renderGoal(); renderBank(); renderChanges(); initTabs(); addPngButtons();
   window.addEventListener("resize", () => { for (const c of Object.values(charts)) c.resize(); });
 }
 window.addEventListener("load", boot);
