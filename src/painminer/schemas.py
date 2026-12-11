@@ -56,7 +56,24 @@ EXTRACT = _obj(
     {
         "items": {
             "type": "array",
-            "items": _obj({"id": STR, "pains": {"type": "array", "items": PAIN}}),
+            "items": _obj(
+                {
+                    "id": STR,
+                    "pains": {"type": "array", "items": PAIN},
+                    "praise": {"type": "array", "items": _obj({"product": STR, "quote": STR})},
+                    "switches": {
+                        "type": "array",
+                        "items": _obj(
+                            {
+                                "from_product": STR,
+                                "to_product": STR,
+                                "status": {"type": "string", "enum": ["switched", "considering"]},
+                                "quote": STR,
+                            }
+                        ),
+                    },
+                }
+            ),
         }
     }
 )
@@ -157,3 +174,20 @@ COMPARE = _obj(
         "verdict": STR,
     }
 )
+
+
+def _field(value: dict[str, Any]) -> dict[str, Any]:
+    return _obj({"value": value, "confidence": NUM})
+
+
+BRIEF = _obj(
+    {
+        "short_topic": STR,
+        "goal": _field({"type": "string", "enum": ["idea", "improve", "compete", "marketing", ""]}),
+        "audience": _field(STR),
+        "product": _field(STR),
+        "competitors": _field(STR_LIST),
+    }
+)
+
+PRODUCT_SUMMARY = _obj({"summary": STR, "features": STR_LIST})

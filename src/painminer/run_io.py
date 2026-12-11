@@ -10,7 +10,16 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from painminer.models import REDACTED, DiscoveryPlan, Item, Pain, RunMeta, Synthesis, Theme
+from painminer.models import (
+    REDACTED,
+    DiscoveryPlan,
+    Item,
+    Mention,
+    Pain,
+    RunMeta,
+    Synthesis,
+    Theme,
+)
 
 
 def write_json(path: Path, data: Any) -> None:
@@ -113,6 +122,7 @@ class RunData:
     pains: list[Pain] = field(default_factory=list)
     themes: list[Theme] = field(default_factory=list)
     synthesis: Synthesis | None = None
+    mentions: list[Mention] = field(default_factory=list)
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -133,6 +143,8 @@ def load_run(path: Path | str) -> RunData:
         rd.pains = [Pain.model_validate(x) for x in read_json(d / "pains.json")]
     if (d / "themes.json").exists():
         rd.themes = [Theme.model_validate(x) for x in read_json(d / "themes.json")]
+    if (d / "mentions.json").exists():
+        rd.mentions = [Mention.model_validate(x) for x in read_json(d / "mentions.json")]
     if (d / "synthesis.json").exists():
         rd.synthesis = Synthesis.model_validate(read_json(d / "synthesis.json"))
     for name in EXTRA_FILES:

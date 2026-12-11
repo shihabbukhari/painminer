@@ -141,6 +141,31 @@ class Pain(PainPoint):
         return f"r/{self.community}" if self.source in ("reddit", "fixture") else self.community
 
 
+class Mention(BaseModel):
+    """A verified sentence about a product that is not a pain: praise, or a switch.
+
+    Praise feeds the "how well do current products solve this" estimate; switches feed the
+    "why people switch and to what" analysis. Both carry the same provenance as a pain.
+    """
+
+    kind: Literal["praise", "switch"]
+    quote: str
+    product: str = ""  # praised product, or the product people left
+    to_product: str = ""  # switch destination ("" when unknown)
+    status: Literal["switched", "considering", ""] = ""
+    item_id: str
+    thread_id: str
+    source: str
+    community: str
+    permalink: str
+    created_utc: float
+    verified: bool = True
+
+    @property
+    def display_community(self) -> str:
+        return f"r/{self.community}" if self.source in ("reddit", "fixture") else self.community
+
+
 class QuoteRef(BaseModel):
     pain_id: str
     quote: str
@@ -255,6 +280,29 @@ class RunStats(BaseModel):
         return self.pains_verified / self.pains_extracted
 
 
+Goal = Literal["idea", "improve", "compete", "marketing"]
+GOALS: tuple[str, ...] = ("idea", "improve", "compete", "marketing")
+
+
+class RunContext(BaseModel):
+    """Who the research is for and why: resolved once by onboarding, saved in run_meta.json."""
+
+    goal: Goal = "idea"
+    audience: str = ""
+    audience_types: list[str] = Field(default_factory=list)  # mapped onto USER_TYPES
+    context: str = ""
+    product_name: str = ""
+    product_url: str = ""
+    product_summary: str = ""
+    product_features: list[str] = Field(default_factory=list)
+    competitors: list[str] = Field(default_factory=list)
+    brief: str = ""
+    # Where each field came from: flag, brief, previous, asked or default.
+    sources: dict[str, str] = Field(default_factory=dict)
+    confidence: dict[str, float] = Field(default_factory=dict)
+    assumptions: list[str] = Field(default_factory=list)
+
+
 class RunMeta(BaseModel):
     version: str
     topic: str
@@ -269,6 +317,7 @@ class RunMeta(BaseModel):
     stats: RunStats = Field(default_factory=RunStats)
     partial: bool = False
     partial_reason: str = ""
+    context: RunContext | None = None
 
     @property
     def total_cost(self) -> float:

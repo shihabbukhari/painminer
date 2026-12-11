@@ -238,6 +238,27 @@ SWITCH = [
     "We're evaluating {alt} as an alternative to {p}.",
     "Cancelled {p} and moved to {alt}, no regrets so far.",
 ]
+# Where people say they moved to. Weighted so the switch flows have a shape worth reading.
+ALTERNATIVES = {
+    "Linear": 3.0,
+    "Basecamp": 2.2,
+    "Trello": 2.0,
+    "Notion": 1.4,
+    "Asana": 1.0,
+    "ClickUp": 0.8,
+    "Jira": 0.4,
+    "Monday.com": 0.5,
+}
+PRAISE = {
+    "Linear": ["Linear is fast and a joy to use.", "Linear's keyboard shortcuts are great."],
+    "Trello": ["Trello is simple and works well for small boards."],
+    "Basecamp": ["Basecamp's flat pricing works great for client work."],
+    "Notion": ["Notion is great for docs and wikis."],
+    "Asana": ["Asana's timeline view is solid for planning."],
+    "ClickUp": ["ClickUp's docs feature is great."],
+    "Jira": ["Jira is solid for big engineering orgs."],
+    "Monday.com": ["Monday.com dashboards look great for execs."],
+}
 TITLES = [
     "Frustrated with {p}, is it just me?",
     "Alternative to {p}?",
@@ -262,13 +283,6 @@ SPAM = [
 ]
 
 
-def lc(sentence: str) -> str:
-    """Lowercase the first letter after an intro phrase, unless it starts a product name."""
-    if any(sentence.startswith(p) for p in PRODUCTS) or sentence[:2] in ("I ", "I'"):
-        return sentence
-    return sentence[0].lower() + sentence[1:]
-
-
 def month_ts(rng: random.Random, trend: float) -> float:
     # 24 months back from Nov 2026; trend > 1 skews later.
     months = 23
@@ -279,6 +293,18 @@ def month_ts(rng: random.Random, trend: float) -> float:
         year, month = 2026, month - 12
     day = rng.randint(1, 27)
     return datetime(year, month, day, rng.randint(0, 23), tzinfo=UTC).timestamp()
+
+
+def pick_alt(rng: random.Random, p: str) -> str:
+    names = [x for x in ALTERNATIVES if x != p]
+    return rng.choices(names, [ALTERNATIVES[x] for x in names])[0]
+
+
+def praise(rng: random.Random, exclude: str) -> str:
+    prod = rng.choices(list(ALTERNATIVES), list(ALTERNATIVES.values()))[0]
+    if prod == exclude:
+        prod = "Linear" if exclude != "Linear" else "Basecamp"
+    return rng.choice(PRAISE[prod])
 
 
 def make() -> list[dict]:
@@ -301,8 +327,7 @@ def make() -> list[dict]:
         if rng.random() < 0.5:
             body.append(rng.choice(th["wishes"]))
         if rng.random() < 0.3:
-            alt = rng.choice([x for x in PRODUCTS if x != p])
-            body.append(rng.choice(SWITCH).format(p=p, alt=alt))
+            body.append(rng.choice(SWITCH).format(p=p, alt=pick_alt(rng, p)))
         n_comments = rng.randint(3, 12)
         post_title = rng.choice(TITLES).format(p=p)
         items.append(
@@ -324,8 +349,10 @@ def make() -> list[dict]:
         for c in range(n_comments):
             r = rng.random()
             cid = f"fixture:c{n:04d}_{c:02d}"
-            if r < 0.18:
+            if r < 0.10:
                 text = rng.choice(NEUTRAL)
+            elif r < 0.18:
+                text = praise(rng, p)
             elif r < 0.22:
                 text = rng.choice(SPAM)
             else:
@@ -337,8 +364,7 @@ def make() -> list[dict]:
                 if rng.random() < 0.35:
                     parts.append(rng.choice(t2["wishes"]))
                 if rng.random() < 0.2:
-                    alt = rng.choice([x for x in PRODUCTS if x != p2])
-                    parts.append(rng.choice(SWITCH).format(p=p2, alt=alt))
+                    parts.append(rng.choice(SWITCH).format(p=p2, alt=pick_alt(rng, p2)))
                 text = " ".join(parts)
             items.append(
                 {

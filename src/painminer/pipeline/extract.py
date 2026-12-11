@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from painminer import schemas
 from painminer.llm import LLMClient, LLMRequest
-from painminer.models import Item, Pain, PainPoint
+from painminer.models import Item, Mention, Pain, PainPoint
 from painminer.pipeline.verify import VerifyReport, verify_quote
 from painminer.prompts import load_prompt
 from painminer.textutil import truncate
@@ -30,6 +30,8 @@ class ExtractResult:
     invalid_pains: int = 0  # schema-invalid entries dropped
     unprocessed: list[str] = field(default_factory=list)
     dropped_examples: list[dict[str, str]] = field(default_factory=list)
+    mentions: list[Mention] = field(default_factory=list)  # verified praise and switches
+    mentions_dropped: int = 0
 
 
 def pain_id(item_id: str, quote: str) -> str:
@@ -103,6 +105,7 @@ async def extract_pains(
             item = id_map.get(str(entry.get("id")))
             if item is None:
                 continue
+            _collect_mentions(entry, item, out, seen)
             for raw in entry.get("pains", []) or []:
                 try:
                     pp = PainPoint.model_validate(_coerce(raw))
@@ -137,6 +140,44 @@ async def extract_pains(
                     )
                 )
     return out
+
+
+def _collect_mentions(
+    entry: dict[str, Any], item: Item, out: ExtractResult, seen: set[str]
+) -> None:
+    """Keep praise and switch sentences whose quote is verbatim in the item."""
+    raws: list[tuple[str, dict[str, Any]]] = [
+        ("praise", r) for r in entry.get("praise") or [] if isinstance(r, dict)
+    ] + [("switch", r) for r in entry.get("switches") or [] if isinstance(r, dict)]
+    for kind, raw in raws:
+        quote = str(raw.get("quote") or "")
+        product = str(raw.get("product") or raw.get("from_product") or "").strip()
+        to_product = str(raw.get("to_product") or "").strip()
+        if not quote or (kind == "praise" and not product):
+            continue
+        if not verify_quote(quote, item.text):
+            out.mentions_dropped += 1
+            continue
+        key = pain_id(item.id, f"{kind}:{quote}")
+        if key in seen:
+            continue
+        seen.add(key)
+        status = str(raw.get("status") or "switched") if kind == "switch" else ""
+        out.mentions.append(
+            Mention(
+                kind=kind,
+                quote=quote,
+                product=product,
+                to_product=to_product,
+                status=status if status in ("switched", "considering", "") else "switched",
+                item_id=item.id,
+                thread_id=item.thread_id,
+                source=item.source,
+                community=item.community,
+                permalink=item.permalink,
+                created_utc=item.created_utc,
+            )
+        )
 
 
 def _coerce(raw: Any) -> Any:
