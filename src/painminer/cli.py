@@ -32,7 +32,14 @@ from painminer.cache import Cache
 from painminer.config import Config, config_path, load_config, save_config
 from painminer.cost import CostTracker, estimate_run
 from painminer.llm import LLMClient
-from painminer.models import DiscoveryPlan
+from painminer.models import DiscoveryPlan, RunContext
+from painminer.onboarding import (
+    ContextFlags,
+    QuestionaryPrompter,
+    confirm_line,
+    onboard,
+    products_for,
+)
 from painminer.pipeline.runner import Reporter, Runner, RunOptions, new_run_dir
 from painminer.run_io import RunData, load_run
 from painminer.sources.base import Source
@@ -123,7 +130,8 @@ def build_env(
 ) -> Env:
     cfg = load_config()
     tracker = CostTracker(budget_usd=budget if budget is not None else cfg.budget_usd)
-    cache = Cache(cfg.cache_path)
+    # Fixture runs are instant to re-read, and a persistent cache would mix fixture versions.
+    cache = Cache(":memory:") if (offline or fixtures) else Cache(cfg.cache_path)
     llm: LLMClient
     srcs: list[Source] = []
     if offline or fixtures:
@@ -264,7 +272,12 @@ def init() -> None:
 
 
 def print_plan(
-    plan: DiscoveryPlan, threads: int, max_comments: int, env: Env, batch: bool
+    plan: DiscoveryPlan,
+    threads: int,
+    max_comments: int,
+    env: Env,
+    batch: bool,
+    ctx: RunContext | None = None,
 ) -> float:
     est = estimate_run(
         threads=threads,
@@ -280,8 +293,10 @@ def print_plan(
     more = f" ... ({len(plan.communities)})" if len(plan.communities) > 6 else ""
     lines = [
         f"[bold]Topic:[/bold] {plan.topic}",
-        f"[bold]Sources:[/bold] {', '.join(s.name for s in env.sources)}",
     ]
+    if ctx is not None:
+        lines.append(f"[bold]For:[/bold] {confirm_line(ctx)}")
+    lines.append(f"[bold]Sources:[/bold] {', '.join(s.name for s in env.sources)}")
     if plan.communities:
         lines.append(f"[bold]Subreddits found:[/bold] {subs}{more}")
     if plan.rejected_communities:
@@ -328,6 +343,42 @@ def print_done(rd: RunData) -> None:
         )
 
 
+async def _onboard(
+    topic: str, flags: ContextFlags, env: Env, yes: bool, offline: bool
+) -> tuple[RunContext, str]:
+    from painminer.commands.watch import previous_run
+
+    prev_dir = previous_run(Path(env.cfg.reports_dir), topic)
+    previous: RunContext | None = None
+    if prev_dir is not None:
+        with contextlib.suppress(Exception):
+            previous = load_run(prev_dir).meta.context
+    interactive = not yes and _interactive()
+    with (
+        console.status("Reading your brief...")
+        if (flags.brief or len(topic.split()) > 8)
+        else contextlib.nullcontext()
+    ):
+        result = await onboard(
+            topic,
+            flags,
+            env.llm,
+            env.cfg.models.filter,
+            previous=previous,
+            previous_name=prev_dir.name if prev_dir else "",
+            prompter=QuestionaryPrompter() if interactive else None,
+            offline=offline,
+        )
+    for note in result.notes:
+        console.print(f"[dim]{note}[/dim]")
+    ctx = result.context
+    if not interactive:
+        console.print(f"[bold]{confirm_line(ctx)}[/bold]")
+    for a in ctx.assumptions:
+        console.print(f"[yellow]Assumed:[/yellow] {a}")
+    return ctx, result.topic
+
+
 async def _run(
     opts: RunOptions,
     env: Env,
@@ -353,8 +404,9 @@ async def _run(
                 opts.subreddits,
                 opts.queries,
                 opts.products,
+                opts.context.audience if opts.context else "",
             )
-        print_plan(plan, opts.threads, opts.max_comments, env, opts.batch)
+        print_plan(plan, opts.threads, opts.max_comments, env, opts.batch, opts.context)
         if dry_run:
             console.print("[dim]Dry run: nothing collected.[/dim]")
             return None
@@ -420,14 +472,53 @@ def run(
     fixtures: Annotated[
         Path | None, typer.Option(help="Read items from a JSONL file instead of the APIs.")
     ] = None,
+    goal: Annotated[
+        str | None,
+        typer.Option(help="What the research is for: idea, improve, compete or marketing."),
+    ] = None,
+    audience: Annotated[
+        str | None, typer.Option(help='Who it is for, e.g. "freelance designers".')
+    ] = None,
+    context: Annotated[
+        str | None, typer.Option(help="One or two lines about your product, if you have one.")
+    ] = None,
+    product_url: Annotated[
+        str | None, typer.Option(help="Your product's URL; Pain Miner reads what it already does.")
+    ] = None,
+    competitors: Annotated[
+        str | None, typer.Option(help="Comma-separated competitors to watch.")
+    ] = None,
+    brief: Annotated[
+        str | None,
+        typer.Option(help="Describe your goal in a sentence; skips the questions it answers."),
+    ] = None,
 ) -> None:
-    """Collect, analyze and report on a topic.
+    """Collect, analyze and report on a topic, shaped around your goal.
+
+    Pain Miner asks at most three short questions (goal, audience, your product) and only for
+    what flags or a --brief did not already say. With --yes or no terminal it never asks.
 
     Example: [bold]painminer run "project management tools" --threads 1000[/bold]
     """
+    if goal and goal not in ("idea", "improve", "compete", "marketing"):
+        err.print("[red]--goal must be one of: idea, improve, compete, marketing.[/red]")
+        raise typer.Exit(2)
     prods = _split(products)
     env = build_env(budget, batch, offline, fixtures, sources, products=prods)
+    flags = ContextFlags(
+        goal=goal,
+        audience=audience,
+        context=context,
+        product_url=product_url,
+        competitors=_split(competitors),
+        brief=brief,
+    )
+    ctx, topic = asyncio.run(_onboard(topic, flags, env, yes, offline))
+    prods = products_for(ctx, prods)
+    if offline and prods:
+        env.llm.products = list(dict.fromkeys([*getattr(env.llm, "products", []), *prods]))  # type: ignore[attr-defined]
     opts = RunOptions(
+        context=ctx,
         topic=topic,
         threads=threads,
         max_comments=max_comments_per_thread,

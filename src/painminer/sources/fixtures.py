@@ -10,7 +10,16 @@ from painminer.sources.base import Community, SearchSpec, Source
 
 # Products in the bundled synthetic fixtures (keep in sync with scripts/make_fixtures.py).
 # Offline runs use these the way a live run uses the products the AI proposes.
-BUNDLED_PRODUCTS = ["ClickUp", "Asana", "Notion", "Jira", "Monday.com", "Trello", "Basecamp", "Linear"]
+BUNDLED_PRODUCTS = [
+    "ClickUp",
+    "Asana",
+    "Notion",
+    "Jira",
+    "Monday.com",
+    "Trello",
+    "Basecamp",
+    "Linear",
+]
 
 _STOP = {"to", "from", "with", "the", "a", "of", "for", "is", "it", "vs", "and", "or", "in"}
 

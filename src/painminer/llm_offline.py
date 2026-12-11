@@ -105,6 +105,26 @@ WISH = re.compile(
     re.I,
 )
 WTP = re.compile(r"\b(would pay|happily pay|pay for|i'd pay|worth paying|\$\d+|pay more)\b", re.I)
+GOAL_RULES: list[tuple[str, str]] = [
+    (
+        "compete",
+        r"\b(compet\w*|beat|vs\.?|versus|steal|win (?:customers|users) from|where .* fail)",
+    ),
+    (
+        "marketing",
+        r"\b(marketing|positioning|ads?|copy|headlines?|landing page|messaging|hooks?)\b",
+    ),
+    (
+        "improve",
+        r"\b(improve|my product|our product|roadmap|what to (?:fix|add|build next)|churn)\b",
+    ),
+    ("idea", r"\b(idea|build|startup|side project|opportunit\w*|niche|saas)\b"),
+]
+PRAISE = re.compile(
+    r"\b(great|love|loves|loved|works (?:well|fine|great)|worked fine|does everything|"
+    r"a joy|fast|reliable|solid|best|recommend|happy with|no complaints|nailed)\b",
+    re.I,
+)
 SWITCH = re.compile(
     r"\b(switch\w*|moved (to|off|away)|migrat\w*|alternative\w*|left|leaving|cancel\w*|"
     r"replac\w*|ditch\w*)\b",
@@ -301,6 +321,9 @@ def headline(pain: str, products: set[str], max_words: int = 8) -> str:
 
 def distinctive_terms(groups: list[list[str]], exclude: set[str], n: int = 3) -> list[list[str]]:
     """Class-based TF-IDF: the phrases that set each cluster apart from the others."""
+    import warnings
+
+    warnings.filterwarnings("ignore", message="Your stop_words may be inconsistent")
     from sklearn.feature_extraction.text import TfidfVectorizer
 
     docs = [" ".join(g) for g in groups]
@@ -383,6 +406,73 @@ class OfflineLLM(LLMClient):
         communities += [re.sub(r"[^A-Za-z0-9]", "", x) for x in products[:8]]
         return {"communities": communities, "queries": queries[:25], "products": products}
 
+    # -- onboarding --------------------------------------------------------------
+    def _task_brief(self, p: dict[str, Any]) -> dict[str, Any]:
+        """Rule-based brief reading: keyword goals, "for <audience>", named products."""
+        text: str = p["text"]
+        low = text.lower()
+        goal, gconf = "", 0.0
+        for g, rx in GOAL_RULES:
+            if re.search(rx, low):
+                goal, gconf = g, 0.85
+                break
+        aud = re.search(
+            r"\b(?:for|sell to|selling to|aimed at|targeting) ((?:small |solo |freelance |indie |"
+            r"b2b |enterprise |remote )*[a-z][a-z-]+(?: [a-z][a-z-]+)?)",
+            low,
+        )
+        audience = aud.group(1) if aud and aud.group(1) not in STOP else ""
+        audience = re.sub(r"\b(who|that|which|and|to|in|with|on)\b.*$", "", audience).strip()
+        named = self._products_in(text, self.products)
+        own = re.search(
+            r"(?i:\b(?:i run|we run|i built|we built|my product|our product|i make|"
+            r"we make))\s+([A-Z][\w.]+)",
+            text,
+        )
+        product = own.group(1) if own else ""
+        competitors = [n for n in named if n != product]
+        caps = re.findall(
+            r"\b(?:vs\.?|versus|than|against|like|compete with|competitors?)"
+            r"\s+([A-Z][\w.]+(?:(?:,| and| or) [A-Z][\w.]+)*)",
+            text,
+        )
+        for group in caps:
+            for name in re.split(r",| and | or ", group):
+                name = name.strip()
+                if name and name != product and name not in competitors:
+                    competitors.append(name)
+        if goal == "compete":  # capitalized names mid-sentence are likely the competitors
+            for name in re.findall(r"(?<=[a-z,] )([A-Z][a-z]+[A-Z]?\w*)", text):
+                if (
+                    name not in (product, "I")
+                    and name.lower() not in STOP
+                    and name not in competitors
+                ):
+                    competitors.append(name)
+        m = re.search(
+            r"([a-z]+(?: [a-z]+)? (?:tools?|apps?|software|platforms?|services?|"
+            r"portals?|crms?))\b",
+            low,
+        ) or re.search(r"\b(?:on|in|about|around) ((?!the\b)[a-z]+ [a-z]+)", low)
+        words = [w for w in re.findall(r"[a-z][a-z-]+", low) if w not in STOP]
+        topic_hint = re.sub(r"^(a|an|the|our|my) ", "", m.group(1)) if m else " ".join(words[:3])
+        return {
+            "short_topic": topic_hint,
+            "goal": {"value": goal, "confidence": gconf},
+            "audience": {"value": audience, "confidence": 0.85 if audience else 0.0},
+            "product": {"value": product, "confidence": 0.9 if product else 0.0},
+            "competitors": {"value": competitors, "confidence": 0.9 if competitors else 0.0},
+        }
+
+    def _task_product_summary(self, p: dict[str, Any]) -> dict[str, Any]:
+        text: str = p["text"].strip()
+        if not text:
+            return {"summary": "", "features": []}
+        sents = split_sentences(text)
+        feats = re.split(r",|;| and |\n", text)
+        features = [f.strip(" .") for f in feats if 2 <= len(f.strip(" .").split()) <= 5][:12]
+        return {"summary": " ".join(sents[:2]), "features": features}
+
     # -- filter ----------------------------------------------------------------
     def _task_filter(self, p: dict[str, Any]) -> dict[str, Any]:
         out = []
@@ -393,6 +483,8 @@ class OfflineLLM(LLMClient):
                 rel, reason = 0.05, "promotion"
             elif len(text.strip()) < 25 or NOISE.match(text.strip()):
                 rel, reason = 0.02, "no information"
+            elif hits == 0 and PRAISE.search(text) and self._products_in(text, self.products):
+                rel, reason = 0.55, "first-hand praise of a product"
             elif hits == 0:
                 rel, reason = 0.3, "no problem or need stated"
             else:
@@ -458,8 +550,54 @@ class OfflineLLM(LLMClient):
                         "user_type": user_type_of(text),
                     }
                 )
-            items_out.append({"id": it["id"], "pains": pains})
+            items_out.append(
+                {
+                    "id": it["id"],
+                    "pains": pains,
+                    "praise": self._praise(sentences, known),
+                    "switches": self._switches(sentences, known),
+                }
+            )
         return {"items": items_out}
+
+    def _praise(self, sentences: list[str], known: list[str]) -> list[dict[str, str]]:
+        out = []
+        for sent in sentences:
+            if not PRAISE.search(sent) or COMPLAINT.search(sent) or SWITCH.search(sent):
+                continue
+            prods = self._products_in(sent, known)
+            if prods:
+                out.append({"product": prods[0], "quote": sent})
+        return out[:2]
+
+    def _switches(self, sentences: list[str], known: list[str]) -> list[dict[str, str]]:
+        if not known:
+            return []
+        alt = "|".join(re.escape(k) for k in sorted(known, key=len, reverse=True))
+        patterns = [  # (regex, from-group, to-group, status)
+            (rf"switched from ({alt}) to ({alt})", 1, 2, "switched"),
+            (rf"(?:leaving|left) ({alt}) for ({alt})", 1, 2, "switched"),
+            (rf"cancel\w* ({alt}) and moved to ({alt})", 1, 2, "switched"),
+            (rf"moved (?:from|off) ({alt}) to ({alt})", 1, 2, "switched"),
+            (rf"evaluating ({alt}) as an alternative to ({alt})", 2, 1, "considering"),
+            (rf"(?:moved|moving) (?:our \w+ )?(?:off|away from) ({alt})", 1, 0, "switched"),
+        ]
+        out = []
+        for sent in sentences:
+            for rx, fg, tg, status in patterns:
+                m = re.search(rx, sent, re.I)
+                if m:
+                    canon = {k.lower(): k for k in known}
+                    out.append(
+                        {
+                            "from_product": canon[m.group(fg).lower()],
+                            "to_product": canon[m.group(tg).lower()] if tg else "",
+                            "status": status,
+                            "quote": sent,
+                        }
+                    )
+                    break
+        return out[:2]
 
     # -- name themes -------------------------------------------------------------
     def _task_name_themes(self, p: dict[str, Any]) -> dict[str, Any]:

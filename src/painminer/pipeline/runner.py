@@ -16,7 +16,7 @@ from painminer.config import Config
 from painminer.cost import CostTracker
 from painminer.embed import Embedder, get_embedder
 from painminer.llm import LLMClient
-from painminer.models import DiscoveryPlan, Item, Pain, RunMeta, Synthesis, Theme
+from painminer.models import DiscoveryPlan, Item, Pain, RunContext, RunMeta, Synthesis, Theme
 from painminer.pipeline.cluster import build_themes
 from painminer.pipeline.collect import collect
 from painminer.pipeline.discover import discover
@@ -69,6 +69,7 @@ class RunOptions:
     mode: str = "run"
     compare_products: list[str] = field(default_factory=list)
     extra_params: dict[str, Any] = field(default_factory=dict)
+    context: RunContext | None = None
 
 
 def new_run_dir(reports_dir: Path, topic: str, today: datetime | None = None) -> Path:
@@ -121,6 +122,7 @@ class Runner:
             mode="compare" if opts.mode == "compare" else "run",
             compare_products=opts.compare_products,
             synthetic=opts.synthetic,
+            context=opts.context,
             params={
                 "threads": opts.threads,
                 "max_comments_per_thread": opts.max_comments,
@@ -194,6 +196,7 @@ class Runner:
                     opts.subreddits,
                     opts.queries,
                     opts.products,
+                    opts.context.audience if opts.context else "",
                 )
         write_json(path, plan)
         self._mark("discover")
@@ -284,6 +287,7 @@ class Runner:
         normalize_products(pains)
         write_json(path, [p.model_dump(mode="json") for p in pains])
         write_json(self.data / "dropped_quotes.json", res.dropped_examples)
+        write_json(self.data / "mentions.json", [m.model_dump(mode="json") for m in res.mentions])
         assert self.meta is not None
         st = self.meta.stats
         st.pains_extracted = res.report.total
@@ -291,6 +295,11 @@ class Runner:
         st.pains_dropped = res.report.dropped
         st.date_min, st.date_max = date_range(pains)
         self.meta.params["invalid_pains"] = res.invalid_pains
+        self.meta.params["mentions"] = {
+            "praise": sum(m.kind == "praise" for m in res.mentions),
+            "switches": sum(m.kind == "switch" for m in res.mentions),
+            "dropped": res.mentions_dropped,
+        }
         if res.unprocessed:
             self._note_partial(
                 f"Extraction stopped early ({len(res.unprocessed)} items not processed): "

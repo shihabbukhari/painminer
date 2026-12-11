@@ -44,6 +44,7 @@ async def discover(
     subreddits: list[str] | None = None,
     queries: list[str] | None = None,
     products: list[str] | None = None,
+    audience: str = "",
 ) -> DiscoveryPlan:
     """Propose and verify a search plan. User overrides always win."""
     proposed: dict[str, list[str]] = {"communities": [], "queries": [], "products": []}
@@ -53,7 +54,12 @@ async def discover(
             task="discover",
             model=model,
             system=load_prompt("discover").text,
-            user=f"Topic: {topic}\n\nPropose communities, queries and products.",
+            user=(
+                f"Topic: {topic}\n"
+                + (f"Products the user cares about: {', '.join(products)}\n" if products else "")
+                + (f"Audience to focus on: {audience}\n" if audience else "")
+                + "\nPropose communities, queries and products."
+            ),
             schema=schemas.DISCOVER,
             max_tokens=3_000,
             effort="low",
