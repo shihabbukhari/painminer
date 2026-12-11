@@ -42,7 +42,7 @@ No findings: not enough verified evidence.
 
 {{ t.summary }}
 
-- **Mentions:** {{ t.count }} pains in {{ t.unique_threads }} threads · average severity {{ t.severity_avg | one }}/5 · sentiment: {{ t.sentiment }}
+- **Mentions:** {{ t.count | plural('pain') }} in {{ t.unique_threads | plural('thread') }} · average severity {{ t.severity_avg | one }}/5 · sentiment: {{ t.sentiment }}
 - **Products blamed:** {% if t.top_products %}{{ t.top_products | map("join", " (") | join("), ") }}){% else %}none named{% endif %}
 
 - **What people wish for:** {{ t.wish_summary or "No clear wish stated." }}
@@ -62,7 +62,7 @@ No findings: not enough verified evidence.
 | # | Opportunity | Who it's for | Evidence |
 |---|---|---|---|
 {% for o in syn.opportunities %}
-| {{ loop.index }} | **{{ o.title | md }}**: {{ o.gap | md }} | {{ o.who | md }} | {{ o.evidence_pains }} pains, {{ o.evidence_threads }} threads ({{ o.theme_ids | map("theme_name", by_id) | join(", ") | md }}) |
+| {{ loop.index }} | **{{ o.title | md }}**: {{ o.gap | md }} | {{ o.who | md }} | {{ o.evidence_pains | plural('pain') }}, {{ o.evidence_threads | plural('thread') }} ({{ o.theme_ids | map("theme_name", by_id) | join(", ") | md }}) |
 {% endfor %}
 {% else %}
 No opportunities identified.

@@ -5,6 +5,7 @@
     "summary": "242 pains about pricing (year doubled, price hike, pay). Most often about ClickUp, Asana, Monday.com. Typical: \"The price hike on Trello this year doubled what we pay for the same thing.\"",
     "wish_summary": "I just want free view-only seats for clients.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "a2c22b39b838",
       "3003a5df7dbd",
@@ -384,6 +385,7 @@
     "summary": "144 pains about other (see internal, lost, clients). Most often about ClickUp, Asana, Basecamp. Typical: \"My clients get lost in Asana because they see every internal task and comment.\"",
     "wish_summary": "I just need it to never lose data, that's the bare minimum.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "0572b6d1ad09",
       "bf75eab3544f",
@@ -664,6 +666,7 @@
     "summary": "121 pains about complexity (onboarding, new, complicated). Most often about Monday.com, ClickUp, Jira. Typical: \"Onboarding new people to Jira is a nightmare because it's so complicated.\"",
     "wish_summary": "I wish there was a simple mode that hides everything else.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "a0484b2b802e",
       "d8be7be59aed",
@@ -909,6 +912,7 @@
     "summary": "144 pains about complexity (notification, settings, day). Most often about ClickUp, Jira, Asana. Typical: \"I get 200 emails a day from Jira, the notification settings are confusing.\"",
     "wish_summary": "I wish it sent one daily digest instead of every little change.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "b67fffa38d4b",
       "88ae601d2fd5",
@@ -1193,6 +1197,7 @@
     "summary": "124 pains about ux (add, clunky takes, taps). Most often about ClickUp, Monday.com, Asana. Typical: \"The Asana mobile app is clunky and takes too many taps to add a simple task.\"",
     "wish_summary": "I want a mobile app that lets me add a task in one tap.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "3b6eb7e2cab8",
       "46531f9f415a",
@@ -1444,6 +1449,7 @@
     "summary": "95 pains about complexity (learning, curve steep, steep team). Most often about ClickUp, Monday.com, Jira. Typical: \"Jira has too many features and the learning curve is steep for my team.\"",
     "wish_summary": "I wish there was a simple mode that hides everything else.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "2b8f8e1ecb4e",
       "0fe7d6e2ceaa",
@@ -1675,6 +1681,7 @@
     "summary": "79 pains about reliability (between, desktop, broken edits). Most often about ClickUp, Notion, Monday.com. Typical: \"Sync between desktop and web in Asana is broken, edits just disappear.\"",
     "wish_summary": "I just need it to never lose data, that's the bare minimum.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "48ab855a008f",
       "faa46e39413c",
@@ -1887,6 +1894,7 @@
     "summary": "80 pains about performance (seconds load, board, slow). Most often about ClickUp, Notion, Jira. Typical: \"Jira is so slow, our board with 400 tasks takes 10 seconds to load.\"",
     "wish_summary": "I wish it was a native app that doesn't lag.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "8b3b922da1c4",
       "f54a81093c8c",
@@ -2093,6 +2101,7 @@
     "summary": "63 pains about reliability (randomly fail, error, nobody notices). Most often about ClickUp, Notion, Asana. Typical: \"Automations in Asana randomly fail with an error and nobody notices for days.\"",
     "wish_summary": "I just need it to never lose data, that's the bare minimum.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "618375980f72",
       "998148573a47",
@@ -2286,6 +2295,7 @@
     "summary": "61 pains about missing features (proper, blockers separate, track). Most often about Notion, Trello. Typical: \"Notion lacks proper task dependencies, so we track blockers in a separate spreadsheet.\"",
     "wish_summary": "I wish it had a proper timeline view with dependencies.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "5b6791f5384b",
       "ee9c50e589f6",
@@ -2468,6 +2478,7 @@
     "summary": "56 pains about missing features (gantt, workarounds, without hacky). Most often about Notion, Trello. Typical: \"There is no way to do real Gantt charts in Notion without hacky workarounds.\"",
     "wish_summary": "Recurring tasks in Notion are missing basic options we need every week.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "36f9a8dd6037",
       "41ee72a99006",
@@ -2642,6 +2653,7 @@
     "summary": "51 pains about complexity (bloated five, ways, none obvious). Most often about Monday.com, ClickUp, Jira. Typical: \"Jira feels bloated, there are five ways to do everything and none of them are obvious.\"",
     "wish_summary": "I just want simple lists, boards and due dates.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "c2b199f3c7dc",
       "f828bc1188af",
@@ -2817,6 +2829,7 @@
     "summary": "38 pains about complexity (custom fields, setup, fields nobody). Most often about Jira. Typical: \"Our Jira setup has 40 custom fields and nobody understands the configuration anymore.\"",
     "wish_summary": "I wish Jira had sane defaults that just work for small teams.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "241f6532908b",
       "3147286cb26f",
@@ -2967,6 +2980,7 @@
     "summary": "32 pains about performance (crazy, switching views, update). Most often about ClickUp, Jira, Notion. Typical: \"Every update makes Jira slower and the lag when switching views drives me crazy.\"",
     "wish_summary": "I just want something that loads instantly like Linear.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "549df196696e",
       "f4f36289afaf",
@@ -3117,6 +3131,7 @@
     "summary": "30 pains about performance (eats, stops, memory chrome). Most often about ClickUp, Jira, Notion. Typical: \"Jira eats 2GB of memory in Chrome and the laptop fan never stops.\"",
     "wish_summary": "I just want something that loads instantly like Linear.",
     "sentiment": "resigned",
+    "build_first": "",
     "pain_ids": [
       "557c9c24fc8d",
       "2b9325216fdc",

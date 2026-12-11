@@ -334,6 +334,8 @@ async def build_themes(
         )
         for n, (t, ps) in enumerate(specs)
     ]
+    for theme, (t, _) in zip(themes, specs, strict=True):
+        theme.build_first = str(t.get("build_first") or "").strip()
     themes.sort(key=lambda th: th.score, reverse=True)
     for n, theme in enumerate(themes):
         theme.id = f"t{n + 1}"

@@ -25,6 +25,7 @@ def env() -> Environment:
     e.filters["md"] = md_escape
     e.filters["pct"] = lambda v: f"{v:.0%}"
     e.filters["one"] = lambda v: f"{v:.1f}"
+    e.filters["plural"] = lambda n, word: f"{n:,} {word}{'' if n == 1 else 's'}"
     e.filters["theme_name"] = lambda tid, by_id: by_id[tid].name if tid in by_id else tid
     return e
 

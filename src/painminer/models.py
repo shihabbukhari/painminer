@@ -184,6 +184,8 @@ class Theme(BaseModel):
     summary: str
     wish_summary: str = ""
     sentiment: str = "negative"
+    # Skill mode: what Claude suggests building for this theme (empty in API mode).
+    build_first: str = ""
     pain_ids: list[str] = Field(default_factory=list)
     count: int = 0
     unique_threads: int = 0

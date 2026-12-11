@@ -580,7 +580,8 @@ def assemble(
                 {
                     **r,
                     "who": who or [ctx.audience or "all users"],
-                    "build_first": build.get(r["theme_id"], ""),
+                    "build_first": by_theme[r["theme_id"]].build_first
+                    or build.get(r["theme_id"], ""),
                     "wish": by_theme[r["theme_id"]].wish_summary,
                 }
             )

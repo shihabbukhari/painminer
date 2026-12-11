@@ -139,6 +139,7 @@ button.small { padding: 2px 8px; font-size: 12px; border-radius: 6px; }
 .rk .bar { grid-column: 2 / 4; height: 8px; border-radius: 4px; background: var(--accent-soft);
   overflow: hidden; margin: 6px 0 2px; }
 .rk .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.rk .bf { display: block; margin-top: 4px; color: var(--text); }
 .rk .more { grid-column: 2 / 4; font-size: 13px; color: var(--muted); }
 .rk .more .q { margin-top: 4px; }
 .showall { margin-top: 8px; }
@@ -368,7 +369,7 @@ function renderHeader() {
   chip("Goal", ctx.goal); chip("Audience", ctx.audience); chip("Product", ctx.product_name);
   chip((ctx.competitors || []).length > 1 ? "Competitors" : "Competitor", (ctx.competitors || []).join(", "));
   const af = (D.pz && D.pz.audience_filter) || {};
-  if ((af.types || []).length) chips.push(el("span", { title: "Pains from these authors count more in rankings" }, "Weighted ×" + af.weight + ": ", el("b", { text: af.types.join(", ") + " (" + fmt(af.pains) + " pains)" })));
+  if ((af.types || []).length && af.pains) chips.push(el("span", { title: "Pains from these authors count more in rankings" }, "Weighted ×" + af.weight + ": ", el("b", { text: af.types.join(", ") + " (" + fmt(af.pains) + " pains)" })));
   $("ctx").replaceChildren(...chips);
   $("footer").textContent = `Pain Miner ${D.meta.version} · generated ${D.meta.generated} · every quote verified verbatim against its source · model cost $${D.kpis.cost.toFixed(2)}`;
 }
@@ -416,6 +417,7 @@ function baseOpts() {
 }
 const axisStyle = () => ({ axisLine: { lineStyle: { color: cssVar("--line") } },
   axisLabel: { color: cssVar("--muted") }, splitLine: { lineStyle: { color: cssVar("--line") } } });
+const plural = (n, w) => fmt(n) + " " + w + (+n === 1 ? "" : "s");
 const short = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
 
 function chart(id) {
@@ -442,7 +444,8 @@ function renderBar() {
   ch.setOption(Object.assign(baseOpts(), {
     tooltip: Object.assign(baseOpts().tooltip, { trigger: "axis", axisPointer: { type: "shadow" } }),
     xAxis: Object.assign({ type: "value" }, axisStyle()),
-    yAxis: Object.assign({ type: "category", data: rows.map(r => short(r.t.name, 34)) }, axisStyle(), { splitLine: { show: false } }),
+    yAxis: Object.assign({ type: "category", data: rows.map(r => r.t.name) }, axisStyle(), { splitLine: { show: false } },
+      { axisLabel: { color: cssVar("--muted"), width: 170, overflow: "break", lineHeight: 14 } }),
     series: [{ type: "bar", data: rows.map(r => ({ value: r.n, id: r.t.id,
       itemStyle: { color: !S.theme || S.theme === r.t.id ? accent : cssVar("--line"), borderRadius: [0, 4, 4, 0] } })),
       barMaxWidth: 18, label: { show: true, position: "right", color: cssVar("--muted"), fontSize: 11 } }],
@@ -465,7 +468,13 @@ function renderOppMap() {
   const xs = pts.map(p => p.value[0]).sort((a, b) => a - b), ys = pts.map(p => p.value[1]).sort((a, b) => a - b);
   const med = a => a.length ? a[Math.floor(a.length / 2)] : 0;
   const mx = med(xs), my = med(ys), maxT = Math.max(1, ...pts.map(p => p.value[2]));
-  const labelled = new Set([...pts].sort((a, b) => b.value[0] * b.value[1] - a.value[0] * a.value[1]).slice(0, 6).map(p => p.id));
+  // Label the most important points, skipping any that sit on top of one already labelled.
+  const spanX = Math.max(1, ...xs) - Math.min(0, ...xs), kept = [];
+  for (const p of [...pts].sort((a, b) => b.value[0] * b.value[1] - a.value[0] * a.value[1])) {
+    if (kept.length >= 6) break;
+    if (kept.every(q => Math.abs(q.value[0] - p.value[0]) > spanX * 0.14 || Math.abs(q.value[1] - p.value[1]) > 0.35)) kept.push(p);
+  }
+  const labelled = new Set(kept.map(p => p.id));
   const levels = ["unsolved", "partly", "solved"];
   const series = levels.map((lv, i) => ({
     name: SOLVE_LABEL[lv], type: "scatter", data: pts.filter(p => p.level === lv),
@@ -473,7 +482,7 @@ function renderOppMap() {
     itemStyle: { color: SOLVE_COLORS[lv], opacity: .78, borderColor: cssVar("--panel"), borderWidth: 1 },
     emphasis: { focus: "self" },
     label: { show: true, formatter: p => labelled.has(p.data.id) ? short(p.data.name, 22) : "", position: "top", color: cssVar("--muted"), fontSize: 11 },
-    labelLayout: { hideOverlap: true },
+    labelLayout: { hideOverlap: true, moveOverlap: "shiftY" },
     markArea: i ? undefined : { silent: true, itemStyle: { color: cssVar("--accent-soft") },
       label: { color: cssVar("--muted"), position: "insideTopRight", fontSize: 11 },
       data: [[{ name: "underserved: frequent, severe", xAxis: mx, yAxis: my }, { xAxis: "max", yAxis: 5 }]] },
@@ -505,9 +514,9 @@ function renderHeat() {
   const data = Object.entries(grid).map(([k, v]) => { const [i, j] = k.split(":").map(Number); return [j, i, v]; });
   const max = Math.max(1, ...data.map(d => d[2]));
   ch.setOption(Object.assign(baseOpts(), {
-    grid: { left: 12, right: 24, top: 8, bottom: 8, containLabel: true },
+    grid: { left: 12, right: 24, top: 8, bottom: 28, containLabel: true },
     tooltip: Object.assign(baseOpts().tooltip, { formatter: p => `${esc(D.products[p.value[1]])} × ${esc(D.themes[p.value[0]].name)}: <b>${p.value[2]}</b>` }),
-    xAxis: Object.assign({ type: "category", data: D.themes.map(t => short(t.name, 18)), axisLabel: { rotate: 35, color: cssVar("--muted"), fontSize: 11, interval: 0 } }, { axisLine: { lineStyle: { color: cssVar("--line") } } }),
+    xAxis: Object.assign({ type: "category", data: D.themes.map(t => t.name), axisLabel: { color: cssVar("--muted"), fontSize: 11, interval: 0, width: 96, overflow: "break", lineHeight: 13 } }, { axisLine: { lineStyle: { color: cssVar("--line") } } }),
     yAxis: Object.assign({ type: "category", data: D.products }, axisStyle(), { splitLine: { show: false } }),
     visualMap: { min: 0, max, show: false, inRange: { color: [cssVar("--panel"), cssVar("--accent")] } },
     series: [{ type: "heatmap", data, label: { show: true, color: cssVar("--text"), fontSize: 11 },
@@ -543,13 +552,15 @@ function renderTree() {
   for (const p of ps) { cats[p.cat] = cats[p.cat] || {}; cats[p.cat][p.t] = (cats[p.cat][p.t] || 0) + 1; }
   const data = Object.entries(cats).map(([cat, ts]) => ({ name: cat.replace("_", " "),
     children: Object.entries(ts).map(([tid, v]) => ({ name: themeById[tid] ? themeById[tid].name : tid, value: v, id: tid })) }));
+  const total = ps.length || 1;
+  for (const c of data) for (const k of c.children) k.label = { show: k.value / total >= 0.06 };
   ch.setOption(Object.assign(baseOpts(), {
     tooltip: Object.assign(baseOpts().tooltip, { formatter: p => `${esc(p.name)}: <b>${p.value}</b>` }),
     series: [{ type: "treemap", data, roam: false, nodeClick: false, breadcrumb: { show: false },
       width: "100%", height: "100%", top: 0, left: 0,
       levels: [{ itemStyle: { borderColor: cssVar("--bg"), borderWidth: 3, gapWidth: 3 } },
         { colorSaturation: [0.35, 0.6], itemStyle: { gapWidth: 1, borderColorSaturation: 0.6 } }],
-      label: { fontSize: 11 }, upperLabel: { show: true, height: 18, color: "#fff" },
+      label: { fontSize: 11, overflow: "break" }, upperLabel: { show: true, height: 18, color: "#fff" },
       color: ["#5b5bd6", "#6e7bd9", "#7f9bd6", "#8a7fd6", "#a07bd0", "#6aa6c8", "#7fb5a8", "#b09a7a", "#9a9aa6"] }],
   }), true);
   ch.off("click"); ch.on("click", e => e.data && e.data.id && setFilter("theme", e.data.id));
@@ -586,7 +597,7 @@ const rankRow = (o, i, max, extra) => el("div", { class: "rk" + (o.theme_id ? " 
     onclick: o.theme_id ? () => setFilter("theme", o.theme_id) : null },
   el("div", { class: "n", text: String(i + 1) }),
   el("h3", {}, o.name, badge(o.solve_level || "unsolved")),
-  el("div", { class: "st" }, el("b", { text: fmt(o.frequency) }), " mentions · " + fmt(o.threads) + " threads · severity " + (+o.severity).toFixed(1)),
+  el("div", { class: "st" }, el("b", { text: fmt(o.frequency) }), " mentions · " + plural(o.threads, "thread") + " · severity " + (+o.severity).toFixed(1)),
   el("div", { class: "bar" }, el("i", { style: "width:" + (100 * o.frequency / (max || 1)).toFixed(1) + "%" })),
   el("div", { class: "more" }, extra || "", quoteLine(o.top_quote)));
 
@@ -599,11 +610,11 @@ function renderLead() {
     el("div", { class: "lab", text: "Top finding" }),
     el("h2", { class: "big" }, o.name, badge(o.solve_level || "unsolved")),
     el("div", { class: "stats" }, ...[[fmt(o.frequency), "mentions"], [fmt(o.threads), "threads"],
-      [(+o.severity).toFixed(1), "severity (1 to 5)"], [fmt(o.wtp || 0), "would pay"]].map(([v, l]) =>
+      [(+o.severity).toFixed(1), "severity (1 to 5)"], ...(o.wtp ? [[fmt(o.wtp), "would pay"]] : [])].map(([v, l]) =>
       el("div", {}, el("div", { class: "v", text: v }), el("div", { class: "l", text: l })))),
     el("p", {}, "Out of ", el("b", { text: fmt(k.pains) + " verified pains" }), " in ", el("b", { text: fmt(k.threads) + " threads" }),
       ", the strongest opportunity is ", el("b", { text: "“" + o.name + "”" }), ": ", el("b", { text: fmt(o.frequency) + " mentions" }),
-      " across ", el("b", { text: fmt(o.threads) + " threads" }), (o.products || []).length ? ", most often about " + o.products.slice(0, 3).join(", ") : "",
+      " across ", el("b", { text: plural(o.threads, "thread") }), (o.products || []).length ? ", most often about " + o.products.slice(0, 3).join(", ") : "",
       ". " + (o.solve_reason || "")),
     quoteLine(o.top_quote),
     step ? el("div", { class: "next" }, el("b", { text: "Suggested next step: " }), step.step) : null);
@@ -618,10 +629,16 @@ function renderRank() {
   const max = Math.max(...rows.map(o => o.frequency));
   const shown = rankAll ? rows : rows.slice(0, 6);
   const idea = Object.fromEntries(((D.pz && D.pz.goal === "idea" && (D.pz.section || {}).opportunities) || []).map(o => [o.theme_id || o.name, o]));
-  const list = shown.map((o, i) => rankRow(o, i, max,
-    ((o.products || []).length ? "Most about " + o.products.slice(0, 3).join(", ") + " · " : "") + fmt(o.praise || 0) + " praise · WTP " + fmt(o.wtp || 0) + " · switching " + fmt(o.switching || 0) +
-    ((idea[o.theme_id] || idea[o.name] || {}).who ? " · For: " + idea[o.theme_id || o.name].who.join(", ") : "") +
-    ((idea[o.theme_id] || idea[o.name] || {}).build_first ? " · Build first (interpretation): " + (idea[o.theme_id] || idea[o.name]).build_first : "")));
+  const list = shown.map((o, i) => {
+    const g = idea[o.theme_id] || idea[o.name] || {};
+    const who = (g.who || []).filter(w => w && w !== "unknown");
+    const sig = [[o.praise, "praise"], [o.wtp, "would pay"], [o.switching, "switching"]]
+      .filter(([n]) => n).map(([n, l]) => fmt(n) + " " + l);
+    const meta = [(o.products || []).length ? "Most about " + o.products.slice(0, 3).join(", ") : "", ...sig,
+      who.length ? "For: " + who.join(", ") : ""].filter(Boolean).join(" · ");
+    return rankRow(o, i, max, el("span", {}, meta,
+      g.build_first ? el("span", { class: "bf" }, el("b", { text: "Build first: " }), g.build_first) : ""));
+  });
   if (rows.length > 6) list.push(el("button", { type: "button", class: "showall", onclick: () => { rankAll = !rankAll; renderRank(); } },
     rankAll ? "Show top 6" : "Show all " + rows.length));
   $("rankList").replaceChildren(...list);
@@ -667,7 +684,7 @@ function renderGoal() {
   }
   if (g !== "idea") body.replaceChildren(el("div", { class: "goalgrid" }, ...items));
   $("plan").replaceChildren(...(D.pz.action_plan || []).map(s => el("li", {}, el("b", { text: s.step }), " ",
-    el("span", { class: "proof", text: "Proof: " + fmt(s.proof.mentions) + " mentions in " + fmt(s.proof.threads) + " threads." }),
+    el("span", { class: "proof", text: "Proof: " + plural(s.proof.mentions, "mention") + " in " + plural(s.proof.threads, "thread") + "." }),
     s.proof.quote ? quoteLine(s.proof.quote) : null)));
 }
 

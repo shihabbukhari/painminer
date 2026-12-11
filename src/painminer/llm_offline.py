@@ -820,7 +820,7 @@ class OfflineLLM(LLMClient):
         top = themes[0] if themes else None
         one = (
             f'The loudest problem in {p["topic"]} is "{top["name"]}" '
-            f"({top['mentions']} mentions across {top['threads']} threads)."
+            f"({top['mentions']} mentions across {top['threads']} thread{'' if top['threads'] == 1 else 's'})."
             if top
             else f"Not enough evidence was found about {p['topic']}."
         )
@@ -828,7 +828,7 @@ class OfflineLLM(LLMClient):
             {
                 "title": t["name"],
                 "detail": (
-                    f"{t['mentions']} mentions in {t['threads']} threads, average severity "
+                    f"{t['mentions']} mentions in {t['threads']} thread{'' if t['threads'] == 1 else 's'}, average severity "
                     f"{t['severity_avg']:.1f}/5. {t['summary']}"
                 ),
                 "theme_ids": [t["id"]],

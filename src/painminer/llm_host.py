@@ -148,13 +148,16 @@ def render_theme_todo(topic: str, clusters: list[dict[str, Any]], sig: str) -> s
         "",
         "```json",
         '{"signature": "' + sig + '", "themes": [{"cluster_ids": [0], "name": "...", '
-        '"summary": "...", "wish_summary": "...", "sentiment": "frustrated"}]}',
+        '"summary": "...", "wish_summary": "...", "sentiment": "frustrated", '
+        '"build_first": "..."}]}',
         "```",
         "",
         "- name: 3 to 8 words saying what hurts, in the users' terms (e.g. \"Per-seat pricing "
         'punishes occasional users"). No product names unless the theme is about one product.',
         "- summary: one or two plain sentences. wish_summary: what they want instead, or "
         '"No clear wish stated." sentiment: angry, frustrated or resigned.',
+        "- build_first: one sentence on what to build for this pain, for the audience named "
+        "in the run, grounded in what the pains ask for. Specific, not a template.",
         "- Put two cluster ids in one theme only if they are clearly the same problem. "
         "A cluster that mixes unrelated pains: name it after its largest group.",
         "- Keep the signature exactly as written; it ties the names to these clusters.",
